@@ -1250,3 +1250,24 @@ test('chatgpt deep research: report keeps its sources', () => {
   assert.deepEqual(shot.errors, []);
   assert.equal(shot.images.screen, 0);
 });
+
+test('claude tool names: old and new spellings, generic names stay scoped', () => {
+  const sandbox = { self: {} };
+  require('node:vm').runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'src', 'adapters', 'claude', 'tools.js'), 'utf8'), sandbox);
+  const { split, short, is } = sandbox.self.__exporter.claudeTools;
+
+  // Every spelling claude.ai has used for the same tool.
+  for (const name of ['show_widget', 'visualize:show_widget', 'mcp__visualize__show_widget']) {
+    assert.equal(is(name, 'show_widget'), true, name);
+    assert.equal(short(name), 'show_widget', name);
+  }
+  assert.deepEqual({ ...split('mcp__claude-artifacts__create_from_type') }, { server: 'claude-artifacts', short: 'create_from_type' });
+  assert.deepEqual({ ...split('Write') }, { server: '', short: 'Write' });
+
+  // Generic short names only on the servers given.
+  assert.equal(is('mcp__Claude_Docs__update', ['batch', 'update'], ['Claude_Docs']), true);
+  assert.equal(is('mcp__github__update', ['batch', 'update'], ['Claude_Docs']), false);
+  assert.equal(is('weather_fetch', 'weather_fetch', ['', 'widgets']), true);
+  assert.equal(is('mcp__acme__weather_fetch', 'weather_fetch', ['', 'widgets']), false);
+  assert.equal(is('mcp__visualize__show_widget_extra', 'show_widget'), false);
+});

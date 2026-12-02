@@ -1,0 +1,14 @@
+{
+  "title": "MCP tool names",
+  "sourceLLM": "claude",
+  "model": "claude-sonnet-5-5",
+  "createdAt": "2026-12-01T10:00:00Z",
+  "updatedAt": "2026-12-01T10:00:00Z",
+  "exportedAt": "2026-12-01T12:00:00.000Z",
+  "counts": {
+    "turns": 4,
+    "artifacts": 1,
+    "assets": 0,
+    "files": 0
+  }
+}

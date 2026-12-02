@@ -375,8 +375,9 @@
   };
 
   const formatContentWidget = (name, input) => {
-    if (name === 'message_compose_v1') return formatMessageComposeV1(input);
-    if (name === 'ask_user_input_v0') return formatAskUserInputV0(input);
+    // Versioned widget names are claude.ai's own: any spelling, any server.
+    if (ns.claudeTools.is(name, 'message_compose_v1')) return formatMessageComposeV1(input);
+    if (ns.claudeTools.is(name, 'ask_user_input_v0')) return formatAskUserInputV0(input);
     return null;
   };
 
@@ -626,7 +627,8 @@
         const ids = applyArtifactPublish(input, ctx);
         return [asCall, ...ids.map((id) => ({ block: { kind: 'artifact_ref', artifactId: id } }))];
       }
-      if (/(^|:)show_widget$/.test(name)) {
+      // show_widget, visualize:show_widget, mcp__visualize__show_widget.
+      if (ns.claudeTools.is(name, 'show_widget')) {
         const id = applyWidgetCall(raw, ctx);
         if (id) return [{ block: { kind: 'artifact_ref', artifactId: id } }];
         return [asCall];

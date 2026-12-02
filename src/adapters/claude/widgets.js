@@ -184,10 +184,16 @@
     weather_fetch: weather,
   };
 
-  /** `mcp__widgets__weather_fetch` / `weather_fetch` → `weather_fetch`. */
+  /**
+   * `mcp__widgets__weather_fetch` / `widgets:weather_fetch` / `weather_fetch`
+   * → `weather_fetch`. Versioned names (`…_v0`) are claude.ai's own on any
+   * server; `weather_fetch` is generic, so only bare or on `widgets`.
+   */
   const widgetName = (name) => {
-    const short = typeof name === 'string' ? name.replace(/^mcp__widgets__/, '') : '';
-    return Object.prototype.hasOwnProperty.call(WIDGETS, short) ? short : null;
+    const { server, short } = ns.claudeTools.split(name);
+    if (!Object.prototype.hasOwnProperty.call(WIDGETS, short)) return null;
+    if (!/_v\d+$/.test(short) && server !== '' && server !== 'widgets') return null;
+    return short;
   };
 
   /**
@@ -395,7 +401,7 @@
      * goes there), else null.
      */
     const apply = (name, input, resultText, makeArtifact) => {
-      const short = String(name).split('__').pop();
+      const short = ns.claudeTools.short(name);
       if (!isObject(input)) return null;
       const res = parseJsonHead(resultText);
       if (!isObject(res)) return null;
@@ -445,7 +451,7 @@
   };
 
   /** True for the Claude Docs connector's tools. */
-  const isDocsTool = (name) => /^mcp__Claude_Docs__(batch|update)$/.test(String(name));
+  const isDocsTool = (name) => ns.claudeTools.is(name, ['batch', 'update'], ['Claude_Docs']);
 
   ns.claudeWidgets = { render, widgetName, createDocs, isDocsTool };
 })();
