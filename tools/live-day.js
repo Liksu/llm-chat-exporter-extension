@@ -368,7 +368,7 @@ const renderDayPlan = (plan, pollSnippet) => {
 
 // -- checks ---------------------------------------------------------------------
 
-const PROVIDER_HOSTS = /(^|\.)(claude\.ai|anthropic\.com|chatgpt\.com|openai\.com|oaiusercontent\.com|gemini\.google\.com|google\.com|gstatic\.com|googleusercontent\.com)$/i;
+const PROVIDER_HOSTS = /(^|\.)(claude\.ai|claude\.com|anthropic\.com|chatgpt\.com|openai\.com|oaiusercontent\.com|gemini\.google\.com|google\.com|gstatic\.com|googleusercontent\.com)$/i;
 
 const normUrl = (u) => {
   try {

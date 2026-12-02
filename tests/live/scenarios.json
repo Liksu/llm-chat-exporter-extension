@@ -3,9 +3,9 @@
   "modelTiers": {
     "about": "Scenarios name a tier, not a model. TASK.md maps the tier to what the model picker shows on the day (names change); the report records the model that actually answered (from the export).",
     "claude": {
-      "mid": "the default Sonnet-class model",
+      "mid": "the Sonnet-class model, picked by hand (Sonnet 5.5, effort Medium; since Nov 2026 the default is Opus 5.5)",
       "reasoning": "same model with effort set to High (no separate thinking toggle since Oct 2026)",
-      "top": "the largest model in the picker (2026-10-12: Fable 5.1, above Opus 5.5)"
+      "top": "the largest model in the picker (2026-12-01: Fable 5.2, above Opus 5.5)"
     },
     "chatgpt": {
       "mid": "the default fast model",
