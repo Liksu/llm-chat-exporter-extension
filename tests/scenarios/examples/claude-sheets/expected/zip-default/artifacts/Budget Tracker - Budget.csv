@@ -1,0 +1,5 @@
+Item,Monthly cost,Notes
+Stamp cards,30,"Print run, ""500 cards"""
+POS add-on,45,"Line one
+line two"
+Total,=SUM(B2:B3),

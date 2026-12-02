@@ -350,6 +350,17 @@
       "check": "the doc's final text (all sections, later edits applied) in artifacts/ as .md, linked from the turn"
     },
     {
+      "id": "out.sheet",
+      "axis": "output",
+      "title": "Claude Sheets spreadsheet (typed artifact; cells written through the Docs workbook engine)",
+      "providers": {
+        "claude": "supported",
+        "chatgpt": "unknown",
+        "gemini": "unknown"
+      },
+      "check": "every sheet's cells in artifacts/ (an .md with a table per sheet, one .csv per sheet), linked from the turn"
+    },
+    {
       "id": "out.slides",
       "axis": "output",
       "title": "Slide deck in the side panel (Claude Slides, Canvas slides)",
@@ -674,6 +685,12 @@
           "exercises": [
             "out.document-edit",
             "dlg.tool-chain"
+          ]
+        },
+        {
+          "say": "Also put the totals table into a spreadsheet I can edit and share (a sheet in the side panel), with a total row that uses a formula.",
+          "exercises": [
+            "out.sheet"
           ]
         }
       ]

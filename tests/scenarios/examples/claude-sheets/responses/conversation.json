@@ -1,0 +1,224 @@
+{
+  "uuid": "00000000-0000-0000-0000-000000000007",
+  "name": "Budget sheet",
+  "model": "claude-sonnet-5-5",
+  "created_at": "2026-12-01T10:00:00Z",
+  "updated_at": "2026-12-01T10:00:00Z",
+  "current_leaf_message_uuid": "00000000-0000-0000-0000-000000000501",
+  "chat_messages": [
+    {
+      "uuid": "00000000-0000-0000-0000-000000000500",
+      "parent_message_uuid": "00000000-0000-4000-8000-000000000000",
+      "index": 0,
+      "created_at": "2026-12-01T10:00:00Z",
+      "updated_at": "2026-12-01T10:00:00Z",
+      "attachments": [],
+      "files": [],
+      "text": "",
+      "stop_reason": "stop_sequence",
+      "input_mode": "text",
+      "compaction_summary": null,
+      "sender": "human",
+      "content": [
+        {
+          "type": "text",
+          "text": "Make a small budget spreadsheet.",
+          "citations": [],
+          "start_timestamp": "2026-12-01T10:00:00Z",
+          "stop_timestamp": "2026-12-01T10:00:00Z"
+        }
+      ]
+    },
+    {
+      "uuid": "00000000-0000-0000-0000-000000000501",
+      "parent_message_uuid": "00000000-0000-0000-0000-000000000500",
+      "index": 1,
+      "created_at": "2026-12-01T10:00:00Z",
+      "updated_at": "2026-12-01T10:00:00Z",
+      "attachments": [],
+      "files": [],
+      "text": "",
+      "stop_reason": "stop_sequence",
+      "input_mode": "text",
+      "compaction_summary": null,
+      "sender": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_mk",
+          "name": "mcp__claude-artifacts__create_from_type",
+          "input": {
+            "slug": "type-sheets-0001",
+            "title": "Budget Tracker"
+          },
+          "start_timestamp": "2026-12-01T10:00:00Z",
+          "stop_timestamp": "2026-12-01T10:00:00Z"
+        },
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_mk",
+          "name": "mcp__claude-artifacts__create_from_type",
+          "is_error": false,
+          "start_timestamp": "2026-12-01T10:00:00Z",
+          "stop_timestamp": "2026-12-01T10:00:00Z",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"authorship_notice\":\"<artifact-content-authored-by-others/>\",\"content\":{\"kept_in\":\"claude_docs\"},\"slug\":\"00000000-0000-0000-0000-00000000aaa1\",\"title\":\"Budget Tracker\",\"type\":{\"slug\":\"type-sheets-0001\",\"target\":null,\"current\":\"1\"},\"url\":\"https://claude.ai/artifact/ExampleSheet0001\",\"version\":\"1-a\",\"workbook_node_id\":\"node-0001\"}\n<untrusted-document-0000># Claude Sheets\nThe cells are not in this artifact's files.\n</untrusted-document-0000>"
+            }
+          ]
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_u1",
+          "name": "mcp__Claude_Docs__update",
+          "input": {
+            "container": {
+              "id": "00000000-0000-0000-0000-00000000aaa1",
+              "kind": "project"
+            },
+            "engine": "workbook",
+            "ref": {
+              "id": "node-0001",
+              "object": "node"
+            },
+            "payload": "{\"base\":1,\"edits\":[{\"kind\":\"setTimeZone\",\"timeZone\":\"Europe/Kyiv\"},{\"kind\":\"writeCells\",\"sheet\":\"Sheet1\",\"topLeft\":\"A1\",\"rows\":[[\"Item\",\"Monthly cost\",\"Notes\"],[\"Stamp cards\",30,\"Print run, \\\"500 cards\\\"\"],[\"POS add-on\",45,\"Line one\\nline two\"]]},{\"kind\":\"formatCells\",\"sheet\":\"Sheet1\",\"ranges\":[\"A1:C1\"],\"format\":{\"bold\":true}}]}"
+          },
+          "start_timestamp": "2026-12-01T10:00:00Z",
+          "stop_timestamp": "2026-12-01T10:00:00Z"
+        },
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_u1",
+          "name": "mcp__Claude_Docs__update",
+          "is_error": false,
+          "start_timestamp": "2026-12-01T10:00:00Z",
+          "stop_timestamp": "2026-12-01T10:00:00Z",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"verdict\":\"allow\",\"rev\":2,\"replayed\":false,\"data\":{\"revision\":2}}"
+            }
+          ]
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_u2",
+          "name": "mcp__Claude_Docs__update",
+          "input": {
+            "container": {
+              "id": "00000000-0000-0000-0000-00000000aaa1",
+              "kind": "project"
+            },
+            "engine": "workbook",
+            "ref": {
+              "id": "node-0001",
+              "object": "node"
+            },
+            "payload": {
+              "base": 2,
+              "edits": [
+                {
+                  "kind": "renameSheet",
+                  "sheet": "Sheet1",
+                  "name": "Budget"
+                },
+                {
+                  "kind": "writeCells",
+                  "sheet": "Budget",
+                  "topLeft": "A4",
+                  "rows": [
+                    [
+                      "Total",
+                      "=SUM(B2:B3)",
+                      null
+                    ]
+                  ]
+                },
+                {
+                  "kind": "addSheet",
+                  "name": "Notes"
+                },
+                {
+                  "kind": "writeCells",
+                  "sheet": "Notes",
+                  "topLeft": "A1",
+                  "rows": [
+                    [
+                      "Review monthly"
+                    ]
+                  ]
+                },
+                {
+                  "kind": "sortRange",
+                  "sheet": "Notes",
+                  "range": "A1:A1"
+                }
+              ]
+            }
+          },
+          "start_timestamp": "2026-12-01T10:00:00Z",
+          "stop_timestamp": "2026-12-01T10:00:00Z"
+        },
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_u2",
+          "name": "mcp__Claude_Docs__update",
+          "is_error": false,
+          "start_timestamp": "2026-12-01T10:00:00Z",
+          "stop_timestamp": "2026-12-01T10:00:00Z",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"verdict\":\"allow\",\"rev\":3,\"replayed\":false,\"data\":{\"revision\":3}}"
+            }
+          ]
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_r",
+          "name": "mcp__Claude_Docs__read",
+          "input": {
+            "container": {
+              "id": "00000000-0000-0000-0000-00000000aaa1",
+              "kind": "project"
+            },
+            "engine": "workbook",
+            "ref": {
+              "id": "node-0001",
+              "object": "node"
+            },
+            "payload": {
+              "kind": "readCells",
+              "range": "A1:C4",
+              "sheet": "Budget"
+            }
+          },
+          "start_timestamp": "2026-12-01T10:00:00Z",
+          "stop_timestamp": "2026-12-01T10:00:00Z"
+        },
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_r",
+          "name": "mcp__Claude_Docs__read",
+          "is_error": false,
+          "start_timestamp": "2026-12-01T10:00:00Z",
+          "stop_timestamp": "2026-12-01T10:00:00Z",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"verdict\":\"allow\",\"value\":{\"revision\":3,\"sheet\":\"Budget\",\"range\":\"A1:C4\",\"rows\":{\"1\":[\"Item\",\"Monthly cost\",\"Notes\"],\"2\":[\"Stamp cards\",30,\"Print run, \\\"500 cards\\\"\"],\"3\":[\"POS add-on\",45,\"Line one\\nline two\"],\"4\":[\"Total\",{\"formula\":\"=SUM(B2:B3)\",\"value\":75},null]}}}"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "The budget is in the sheet: two items and a total.",
+          "citations": [],
+          "start_timestamp": "2026-12-01T10:00:00Z",
+          "stop_timestamp": "2026-12-01T10:00:00Z"
+        }
+      ]
+    }
+  ]
+}

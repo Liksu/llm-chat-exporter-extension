@@ -499,6 +499,8 @@ const CAPABILITY_EVIDENCE = {
   // Viewer link: claude.ai/code/artifact/<uuid>, since 2026-11 also claude.ai/artifact/<short id>.
   'out.docs-artifact': (x) => /🧩 \[[^\]]*\]\([^)]*\) · \[online\]\(https:\/\/claude\.ai\/(?:code\/)?artifact\//.test(x.md),
   'out.slides': (x) => x.artifacts.filter((k) => /\.html$/i.test(k)).length >= 2,
+  // A sheet: its tables as .md and a .csv per sheet.
+  'out.sheet': (x) => x.artifacts.some((k) => /\.csv$/i.test(k)) && x.artifacts.some((k) => /\.md$/i.test(k)),
   'out.recipe': (x) => /^\*\*🍳 /m.test(x.assistant),
   'out.places': (x) => /^\*\*🗺️ /m.test(x.assistant) || /📍 \[/.test(x.assistant),
   'out.weather': (x) => /^\*\*🌤️ Weather/m.test(x.assistant),

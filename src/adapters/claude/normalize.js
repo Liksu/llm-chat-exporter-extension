@@ -754,6 +754,34 @@
         const md = ns.claudeWidgets.render(callName, call, raw.content);
         if (md) return [{ block: { kind: 'text', text: md } }, asResult];
       }
+      // A typed artifact made from a type (Sheets, Whiteboard, custom; Dec
+      // 2026): the card where it was made. Its content follows from later
+      // calls as its own artifact.
+      if (ns.claudeTools.is(callName, 'create_from_type', ['claude-artifacts', 'artifacts']) && raw.is_error !== true) {
+        const info = ns.claudeSheets.typedCreated(text);
+        if (info) {
+          ctx.typed.set(info.id, info);
+          const title = info.title || 'claude.ai artifact';
+          const card = info.url ? `📄 **${title}** — made on claude.ai: [open](${info.url})` : `📄 **${title}** — made on claude.ai`;
+          return [{ block: { kind: 'text', text: card } }, asResult];
+        }
+      }
+      // Claude Sheets: the cells, rebuilt from the workbook calls that wrote
+      // (and read) them.
+      if (ns.claudeSheets.isSheetsCall(callName, call) && raw.is_error !== true) {
+        const id = isObject(call.container) ? pick(call.container, ['id']) : '';
+        const art = ctx.sheets.apply(
+          callName, call, text, ctx.typed.get(id),
+          (aid) => {
+            const a = { id: aid, title: '', language: 'markdown', mime: undefined, content: '', fileName: '' };
+            artifactMap.set(aid, a);
+            return a;
+          },
+          (aid) => artifactMap.delete(aid)
+        );
+        if (art) return [{ block: { kind: 'artifact_ref', artifactId: art.id } }, asResult];
+        return [asResult];
+      }
       // Claude Docs: the document's text, rebuilt from the calls that wrote it.
       if (ns.claudeWidgets.isDocsTool(callName) && raw.is_error !== true) {
         const art = ctx.docs.apply(callName, call, text, (id) => {
@@ -982,6 +1010,8 @@
     const ctx = {
       artifactMap, files: new Map(), toolInputs: new Map(), toolNames: new Map(), turnSources: new Map(), turnText: [],
       docs: ns.claudeWidgets.createDocs(),
+      sheets: ns.claudeSheets.createSheets(),
+      typed: new Map(),
     };
 
     const turns = [];
