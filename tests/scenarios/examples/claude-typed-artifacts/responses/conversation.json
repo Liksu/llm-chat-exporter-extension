@@ -1,0 +1,439 @@
+{
+  "uuid": "00000000-0000-0000-0000-000000000008",
+  "name": "Typed artifacts",
+  "model": "claude-sonnet-5-5",
+  "created_at": "2026-12-01T10:00:00Z",
+  "updated_at": "2026-12-01T10:00:00Z",
+  "current_leaf_message_uuid": "00000000-0000-0000-0000-000000000601",
+  "chat_messages": [
+    {
+      "uuid": "00000000-0000-0000-0000-000000000600",
+      "parent_message_uuid": "00000000-0000-4000-8000-000000000000",
+      "index": 0,
+      "created_at": "2026-12-01T10:00:00Z",
+      "updated_at": "2026-12-01T10:00:00Z",
+      "attachments": [],
+      "files": [],
+      "text": "",
+      "stop_reason": "stop_sequence",
+      "input_mode": "text",
+      "compaction_summary": null,
+      "sender": "human",
+      "content": [
+        {
+          "type": "text",
+          "text": "Make a launch board, a tracker and a small page.",
+          "citations": [],
+          "start_timestamp": "2026-12-01T10:00:00Z",
+          "stop_timestamp": "2026-12-01T10:00:00Z"
+        }
+      ]
+    },
+    {
+      "uuid": "00000000-0000-0000-0000-000000000601",
+      "parent_message_uuid": "00000000-0000-0000-0000-000000000600",
+      "index": 1,
+      "created_at": "2026-12-01T10:00:00Z",
+      "updated_at": "2026-12-01T10:00:00Z",
+      "attachments": [],
+      "files": [],
+      "text": "",
+      "stop_reason": "stop_sequence",
+      "input_mode": "text",
+      "compaction_summary": null,
+      "sender": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_b",
+          "name": "mcp__claude-artifacts__create_from_type",
+          "input": {
+            "slug": "type-board",
+            "title": "Launch plan"
+          },
+          "start_timestamp": "2026-12-01T10:00:00Z",
+          "stop_timestamp": "2026-12-01T10:00:00Z"
+        },
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_b",
+          "name": "mcp__claude-artifacts__create_from_type",
+          "is_error": false,
+          "start_timestamp": "2026-12-01T10:00:00Z",
+          "stop_timestamp": "2026-12-01T10:00:00Z",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"authorship_notice\":\"<artifact-content-authored-by-others/>\",\"content\":{\"kept_in\":\"database\"},\"slug\":\"00000000-0000-0000-0000-00000000bbb1\",\"title\":\"Launch plan\",\"type\":{\"slug\":\"type-database\"},\"url\":\"https://claude.ai/artifact/Examplebbb1\",\"version\":\"1-a\"}\n<untrusted-document-0000>type instructions</untrusted-document-0000>"
+            }
+          ]
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_w1",
+          "name": "mcp__claude-artifacts__db_write",
+          "input": {
+            "slug": "00000000-0000-0000-0000-00000000bbb1",
+            "ops": [
+              {
+                "op": "set",
+                "path": "board/meta",
+                "data": {
+                  "title": "Launch plan",
+                  "order": [
+                    "e1",
+                    "e2",
+                    "e3",
+                    "e4",
+                    "e5",
+                    "e6",
+                    "e7",
+                    "e8"
+                  ],
+                  "v": 1
+                }
+              },
+              {
+                "op": "set",
+                "path": "elements/e1",
+                "data": {
+                  "type": "text",
+                  "size": "title",
+                  "text": "Card launch",
+                  "x": 0,
+                  "y": 0
+                }
+              },
+              {
+                "op": "set",
+                "path": "elements/e2",
+                "data": {
+                  "type": "container",
+                  "text": "Week 2",
+                  "x": 320,
+                  "y": 100,
+                  "w": 280,
+                  "h": 300
+                }
+              },
+              {
+                "op": "set",
+                "path": "elements/e3",
+                "data": {
+                  "type": "container",
+                  "text": "Week 1",
+                  "x": 0,
+                  "y": 100,
+                  "w": 280,
+                  "h": 300
+                }
+              },
+              {
+                "op": "set",
+                "path": "elements/e4",
+                "data": {
+                  "type": "shape",
+                  "kind": "rounded",
+                  "text": "Design card",
+                  "x": 20,
+                  "y": 120,
+                  "w": 240,
+                  "h": 60
+                }
+              },
+              {
+                "op": "set",
+                "path": "elements/e5",
+                "data": {
+                  "type": "text",
+                  "text": "- Pick the reward\n- Print a proof",
+                  "x": 20,
+                  "y": 200,
+                  "w": 240,
+                  "h": 60
+                }
+              },
+              {
+                "op": "set",
+                "path": "elements/e6",
+                "data": {
+                  "type": "shape",
+                  "text": "Train staff",
+                  "x": 340,
+                  "y": 120,
+                  "w": 240,
+                  "h": 60
+                }
+              },
+              {
+                "op": "set",
+                "path": "elements/e7",
+                "data": {
+                  "type": "arrow",
+                  "from": "e4",
+                  "to": "e6",
+                  "text": "then"
+                }
+              },
+              {
+                "op": "set",
+                "path": "elements/e8",
+                "data": {
+                  "type": "shape",
+                  "text": "Old idea",
+                  "x": 700,
+                  "y": 120,
+                  "w": 100,
+                  "h": 60
+                }
+              }
+            ]
+          },
+          "start_timestamp": "2026-12-01T10:00:00Z",
+          "stop_timestamp": "2026-12-01T10:00:00Z"
+        },
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_w1",
+          "name": "mcp__claude-artifacts__db_write",
+          "is_error": false,
+          "start_timestamp": "2026-12-01T10:00:00Z",
+          "stop_timestamp": "2026-12-01T10:00:00Z",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"results\":[{\"version\":1},{\"version\":1},{\"version\":1},{\"version\":1},{\"version\":1},{\"version\":1},{\"version\":1},{\"version\":1},{\"version\":1}],\"slug\":\"00000000-0000-0000-0000-00000000bbb1\",\"url\":\"https://claude.ai/artifact/Examplebbb1\"}"
+            }
+          ]
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_w2",
+          "name": "mcp__claude-artifacts__db_write",
+          "input": {
+            "slug": "00000000-0000-0000-0000-00000000bbb1",
+            "ops": [
+              {
+                "op": "delete",
+                "path": "elements/e8",
+                "ifVersion": 1
+              },
+              {
+                "op": "update",
+                "path": "elements/e6",
+                "data": {
+                  "text": "Train the team"
+                },
+                "ifVersion": 1
+              },
+              {
+                "op": "update",
+                "path": "elements/e4",
+                "data": {
+                  "text": "Refused change"
+                },
+                "ifVersion": 0
+              }
+            ]
+          },
+          "start_timestamp": "2026-12-01T10:00:00Z",
+          "stop_timestamp": "2026-12-01T10:00:00Z"
+        },
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_w2",
+          "name": "mcp__claude-artifacts__db_write",
+          "is_error": false,
+          "start_timestamp": "2026-12-01T10:00:00Z",
+          "stop_timestamp": "2026-12-01T10:00:00Z",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"results\":[{},{\"version\":2},{\"error\":\"version conflict\"}],\"slug\":\"00000000-0000-0000-0000-00000000bbb1\"}"
+            }
+          ]
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_sr",
+          "name": "mcp__claude-artifacts__db_str_replace",
+          "input": {
+            "slug": "00000000-0000-0000-0000-00000000bbb1",
+            "path": "elements/e1",
+            "field": "text",
+            "old_str": "Card",
+            "new_str": "Loyalty card",
+            "replace_all": false
+          },
+          "start_timestamp": "2026-12-01T10:00:00Z",
+          "stop_timestamp": "2026-12-01T10:00:00Z"
+        },
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_sr",
+          "name": "mcp__claude-artifacts__db_str_replace",
+          "is_error": false,
+          "start_timestamp": "2026-12-01T10:00:00Z",
+          "stop_timestamp": "2026-12-01T10:00:00Z",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"version\":2}"
+            }
+          ]
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_t",
+          "name": "mcp__claude-artifacts__create_from_type",
+          "input": {
+            "slug": "type-tracker",
+            "title": "Account tracker"
+          },
+          "start_timestamp": "2026-12-01T10:00:00Z",
+          "stop_timestamp": "2026-12-01T10:00:00Z"
+        },
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_t",
+          "name": "mcp__claude-artifacts__create_from_type",
+          "is_error": false,
+          "start_timestamp": "2026-12-01T10:00:00Z",
+          "stop_timestamp": "2026-12-01T10:00:00Z",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"authorship_notice\":\"<artifact-content-authored-by-others/>\",\"content\":{\"kept_in\":\"database\"},\"slug\":\"00000000-0000-0000-0000-00000000ccc1\",\"title\":\"Account tracker\",\"type\":{\"slug\":\"type-database\"},\"url\":\"https://claude.ai/artifact/Exampleccc1\",\"version\":\"1-a\"}\n<untrusted-document-0000>type instructions</untrusted-document-0000>"
+            }
+          ]
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_tw",
+          "name": "mcp__claude-artifacts__db_write",
+          "input": {
+            "slug": "00000000-0000-0000-0000-00000000ccc1",
+            "ops": [
+              {
+                "op": "set",
+                "path": "accounts/acme",
+                "data": {
+                  "name": "Acme",
+                  "stage": "Trial"
+                }
+              }
+            ]
+          },
+          "start_timestamp": "2026-12-01T10:00:00Z",
+          "stop_timestamp": "2026-12-01T10:00:00Z"
+        },
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_tw",
+          "name": "mcp__claude-artifacts__db_write",
+          "is_error": false,
+          "start_timestamp": "2026-12-01T10:00:00Z",
+          "stop_timestamp": "2026-12-01T10:00:00Z",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"results\":[{\"version\":1}],\"slug\":\"00000000-0000-0000-0000-00000000ccc1\",\"url\":\"https://claude.ai/artifact/Exampleccc1\"}"
+            }
+          ]
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_wr",
+          "name": "Write",
+          "input": {
+            "file_path": "/home/claude/page/index.html",
+            "content": "<html><head><title>Promo page</title></head><body>Hi</body></html>"
+          },
+          "start_timestamp": "2026-12-01T10:00:00Z",
+          "stop_timestamp": "2026-12-01T10:00:00Z"
+        },
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_wr",
+          "name": "Write",
+          "is_error": false,
+          "start_timestamp": "2026-12-01T10:00:00Z",
+          "stop_timestamp": "2026-12-01T10:00:00Z",
+          "content": [
+            {
+              "type": "text",
+              "text": "File created successfully at: /home/claude/page/index.html"
+            }
+          ]
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_p0",
+          "name": "mcp__claude-artifacts__publish_files",
+          "input": {
+            "title": "Promo page",
+            "files": [
+              {
+                "as": "notes.py",
+                "path": "/home/claude/page/notes.py"
+              }
+            ]
+          },
+          "start_timestamp": "2026-12-01T10:00:00Z",
+          "stop_timestamp": "2026-12-01T10:00:00Z"
+        },
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_p0",
+          "name": "mcp__claude-artifacts__publish_files",
+          "is_error": false,
+          "start_timestamp": "2026-12-01T10:00:00Z",
+          "stop_timestamp": "2026-12-01T10:00:00Z",
+          "content": [
+            {
+              "type": "text",
+              "text": "publish_files failed (HTTP 400): files[0].as \"notes.py\": its extension is not one this tool can serve. Nothing was published."
+            }
+          ]
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_p1",
+          "name": "mcp__claude-artifacts__publish_files",
+          "input": {
+            "title": "Promo page",
+            "files": [
+              {
+                "as": "index.html",
+                "path": "/home/claude/page/index.html"
+              }
+            ]
+          },
+          "start_timestamp": "2026-12-01T10:00:00Z",
+          "stop_timestamp": "2026-12-01T10:00:00Z"
+        },
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_p1",
+          "name": "mcp__claude-artifacts__publish_files",
+          "is_error": false,
+          "start_timestamp": "2026-12-01T10:00:00Z",
+          "stop_timestamp": "2026-12-01T10:00:00Z",
+          "content": [
+            {
+              "type": "text",
+              "text": "{\"slug\":\"00000000-0000-0000-0000-00000000ddd1\",\"url\":\"https://claude.ai/artifact/ExampleDdd1\",\"history\":[\"1-a\"]}"
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "The board, the tracker and the page are ready.",
+          "citations": [],
+          "start_timestamp": "2026-12-01T10:00:00Z",
+          "stop_timestamp": "2026-12-01T10:00:00Z"
+        }
+      ]
+    }
+  ]
+}

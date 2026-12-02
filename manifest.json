@@ -55,6 +55,7 @@
         "src/adapters/claude/tools.js",
         "src/adapters/claude/widgets.js",
         "src/adapters/claude/sheets.js",
+        "src/adapters/claude/boards.js",
         "src/adapters/claude/normalize.js",
         "src/adapters/cowork/api.js",
         "src/adapters/cowork/normalize.js",

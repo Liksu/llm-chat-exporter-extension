@@ -766,6 +766,34 @@
           return [{ block: { kind: 'text', text: card } }, asResult];
         }
       }
+      // publish_files (Dec 2026): the new spelling of an `Artifact` publish --
+      // sandbox files ({as, path}) published to an artifact. Only a publish
+      // that went through counts ("publish_files failed … Nothing was
+      // published" is not JSON).
+      if (ns.claudeTools.is(callName, 'publish_files', ['claude-artifacts', 'artifacts']) && raw.is_error !== true && isObject(call)) {
+        const res = ns.claudeSheets.firstJsonObject(text);
+        if (isObject(res)) {
+          const ids = applyArtifactPublish(call, ctx);
+          const typed = ctx.typed.get(pick(call, ['slug']) || pick(res, ['slug']) || '');
+          const url = pick(res, ['url']) || (typed && typed.url);
+          for (const path of publishedPaths(call)) {
+            const a = artifactMap.get(`artifact:${path}`);
+            if (a && url && !a.url) a.url = url;
+          }
+          return [asResult, ...ids.map((id) => ({ block: { kind: 'artifact_ref', artifactId: id } }))];
+        }
+      }
+      // Whiteboards and other types kept in the artifact's database: the
+      // documents, rebuilt from the db_write calls.
+      if (ns.claudeBoards.isDbCall(callName) && raw.is_error !== true && isObject(call)) {
+        const art = ctx.boards.apply(callName, call, text, ctx.typed.get(pick(call, ['slug']) || ''), (aid) => {
+          const a = { id: aid, title: '', language: 'markdown', mime: undefined, content: '', fileName: '' };
+          artifactMap.set(aid, a);
+          return a;
+        });
+        if (art) return [asResult, { block: { kind: 'artifact_ref', artifactId: art.id } }];
+        return [asResult];
+      }
       // Claude Sheets: the cells, rebuilt from the workbook calls that wrote
       // (and read) them.
       if (ns.claudeSheets.isSheetsCall(callName, call) && raw.is_error !== true) {
@@ -1011,6 +1039,7 @@
       artifactMap, files: new Map(), toolInputs: new Map(), toolNames: new Map(), turnSources: new Map(), turnText: [],
       docs: ns.claudeWidgets.createDocs(),
       sheets: ns.claudeSheets.createSheets(),
+      boards: ns.claudeBoards.createDatabases(),
       typed: new Map(),
     };
 

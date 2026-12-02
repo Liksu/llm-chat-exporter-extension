@@ -361,6 +361,17 @@
       "check": "every sheet's cells in artifacts/ (an .md with a table per sheet, one .csv per sheet), linked from the turn"
     },
     {
+      "id": "out.whiteboard",
+      "axis": "output",
+      "title": "Claude Whiteboards board (typed artifact kept in the artifact database)",
+      "providers": {
+        "claude": "supported",
+        "chatgpt": "unknown",
+        "gemini": "unknown"
+      },
+      "check": "the board's text (sections with their boxes, the arrows) in artifacts/ as .md, linked from the turn with its online link"
+    },
+    {
       "id": "out.slides",
       "axis": "output",
       "title": "Slide deck in the side panel (Claude Slides, Canvas slides)",
@@ -722,6 +733,12 @@
           "say": "Make a 3-slide deck that presents this landing page to the owner: the idea, the page, next steps.",
           "exercises": [
             "out.slides"
+          ]
+        },
+        {
+          "say": "Lay out the launch steps for the owner on a whiteboard we can both edit: one column per week, a box per task, arrows between them.",
+          "exercises": [
+            "out.whiteboard"
           ]
         }
       ]

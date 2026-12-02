@@ -1,0 +1,6 @@
+{
+  "accounts/acme": {
+    "name": "Acme",
+    "stage": "Trial"
+  }
+}
