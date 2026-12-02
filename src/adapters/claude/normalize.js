@@ -296,6 +296,66 @@
     return `[${String(site).replace(/[[\]]/g, '')}](${url}${hover})`;
   };
 
+  /**
+   * Web-search results: the links the chat lists under its "searched the
+   * web" step. Two shapes, both kept (see CLAUDE.md):
+   *
+   *   web_search (until Nov 2026)  content = [{type:'knowledge', title, url,
+   *                                metadata:{site_name, site_domain}}, …]
+   *   WebSearch  (Dec 2026)        one text: "title\nurl" blocks separated by
+   *                                blank lines
+   *
+   * Returns [{title, url, site}] only when the whole result has one of these
+   * shapes; anything else (a connector's own search, an error) returns null
+   * and stays a plain tool-result dump.
+   */
+  const SEARCH_TOOLS = ['web_search', 'WebSearch'];
+  const URL_LINE_RE = /^https?:\/\/\S+$/;
+  const searchResults = (content) => {
+    if (Array.isArray(content) && content.length > 0 &&
+        content.every((p) => isObject(p) && p.type === 'knowledge' && pick(p, ['url']))) {
+      return content.map((p) => ({
+        title: pick(p, ['title']) || '',
+        url: p.url,
+        site: pick(p.metadata || {}, ['site_name', 'site_domain']) || '',
+      }));
+    }
+    const text = typeof content === 'string'
+      ? content
+      : Array.isArray(content) && content.length > 0 && content.every((p) => isObject(p) && p.type === 'text' && typeof p.text === 'string')
+        ? content.map((p) => p.text).join('\n')
+        : '';
+    if (!text.trim()) return null;
+    const items = [];
+    for (const part of text.split(/\n[ \t]*\n/)) {
+      const lines = part.split('\n').map((l) => l.trim()).filter(Boolean);
+      if (lines.length === 0) continue;
+      if (lines.length > 2 || !URL_LINE_RE.test(lines[lines.length - 1]) || (lines.length === 2 && URL_LINE_RE.test(lines[0]))) return null;
+      items.push({ title: lines.length === 2 ? lines[0] : '', url: lines[lines.length - 1], site: '' });
+    }
+    return items.length ? items : null;
+  };
+
+  /** `**Search results** — query` and a numbered list of links. */
+  const formatSearchResults = (items, query) => {
+    const host = (url) => {
+      try {
+        return new URL(url).hostname.replace(/^www\./, '');
+      } catch (_) {
+        return url;
+      }
+    };
+    const rows = items.map((it, i) => {
+      const title = String(it.title || it.site || host(it.url)).replace(/[[\]]/g, '').replace(/\s+/g, ' ').trim();
+      const site = it.site && it.site !== title ? ` — ${it.site}` : '';
+      // Parens and spaces would end the link: percent-encode them.
+      const dest = it.url.replace(/[\s()<>]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0')}`);
+      return `${i + 1}. [${title}](${dest})${site}`;
+    });
+    const q = typeof query === 'string' ? query.replace(/\s+/g, ' ').trim() : '';
+    return [`**Search results**${q ? ` — ${q}` : ''}`, '', ...rows].join('\n');
+  };
+
   /** Numbered markdown list of sources; `only` limits it to those urls. */
   const formatSources = (sources, only) => {
     const rows = [];
@@ -702,6 +762,15 @@
           return a;
         });
         if (art) return [{ block: { kind: 'artifact_ref', artifactId: art.id } }, asResult];
+      }
+      // Web search: the result links as a list (still reasoning, like the
+      // collapsed step on the page), not a raw dump.
+      if (ns.claudeTools.is(callName, SEARCH_TOOLS) && raw.is_error !== true) {
+        const items = searchResults(raw.content);
+        if (items) {
+          const md = formatSearchResults(items, pick(call || {}, ['query']));
+          return [{ block: { kind: 'tool_result', text, isError: false, md } }];
+        }
       }
       return [
         {

@@ -1,0 +1,195 @@
+{
+  "uuid": "00000000-0000-0000-0000-000000000005",
+  "name": "Search results",
+  "model": "claude-sonnet-5-5",
+  "created_at": "2026-12-01T10:00:00Z",
+  "updated_at": "2026-12-01T10:00:00Z",
+  "current_leaf_message_uuid": "00000000-0000-0000-0000-000000000303",
+  "chat_messages": [
+    {
+      "uuid": "00000000-0000-0000-0000-000000000300",
+      "parent_message_uuid": "00000000-0000-4000-8000-000000000000",
+      "index": 0,
+      "created_at": "2026-12-01T10:00:00Z",
+      "updated_at": "2026-12-01T10:00:00Z",
+      "attachments": [],
+      "files": [],
+      "text": "",
+      "stop_reason": "stop_sequence",
+      "input_mode": "text",
+      "compaction_summary": null,
+      "sender": "human",
+      "content": [
+        {
+          "type": "text",
+          "text": "Is there a timed entry at Arches in 2026?",
+          "citations": [],
+          "start_timestamp": "2026-12-01T10:00:00Z",
+          "stop_timestamp": "2026-12-01T10:00:00Z"
+        }
+      ]
+    },
+    {
+      "uuid": "00000000-0000-0000-0000-000000000301",
+      "parent_message_uuid": "00000000-0000-0000-0000-000000000300",
+      "index": 1,
+      "created_at": "2026-12-01T10:00:00Z",
+      "updated_at": "2026-12-01T10:00:00Z",
+      "attachments": [],
+      "files": [],
+      "text": "",
+      "stop_reason": "stop_sequence",
+      "input_mode": "text",
+      "compaction_summary": null,
+      "sender": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_old",
+          "name": "web_search",
+          "input": {
+            "query": "Arches timed entry 2026"
+          },
+          "start_timestamp": "2026-12-01T10:00:00Z",
+          "stop_timestamp": "2026-12-01T10:00:00Z"
+        },
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_old",
+          "name": "web_search",
+          "is_error": false,
+          "start_timestamp": "2026-12-01T10:00:00Z",
+          "stop_timestamp": "2026-12-01T10:00:00Z",
+          "content": [
+            {
+              "type": "knowledge",
+              "title": "Arches drops timed entry for 2026",
+              "url": "https://www.example-news.org/arches-2026",
+              "metadata": {
+                "type": "webpage_metadata",
+                "site_domain": "example-news.org",
+                "favicon_url": "https://www.google.com/s2/favicons?sz=64&domain=example.org",
+                "site_name": "Example News"
+              },
+              "is_missing": false
+            },
+            {
+              "type": "knowledge",
+              "title": "Timed Entry Reservation",
+              "url": "https://www.nps.example.gov/arch/timed-entry.htm",
+              "metadata": {
+                "type": "webpage_metadata",
+                "site_domain": "nps.example.gov",
+                "favicon_url": "https://www.google.com/s2/favicons?sz=64&domain=example.org",
+                "site_name": "NPS"
+              },
+              "is_missing": false
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "No: Arches dropped timed entry for 2026.",
+          "citations": [],
+          "start_timestamp": "2026-12-01T10:00:00Z",
+          "stop_timestamp": "2026-12-01T10:00:00Z"
+        }
+      ]
+    },
+    {
+      "uuid": "00000000-0000-0000-0000-000000000302",
+      "parent_message_uuid": "00000000-0000-0000-0000-000000000301",
+      "index": 2,
+      "created_at": "2026-12-01T10:00:00Z",
+      "updated_at": "2026-12-01T10:00:00Z",
+      "attachments": [],
+      "files": [],
+      "text": "",
+      "stop_reason": "stop_sequence",
+      "input_mode": "text",
+      "compaction_summary": null,
+      "sender": "human",
+      "content": [
+        {
+          "type": "text",
+          "text": "And Rocky Mountain?",
+          "citations": [],
+          "start_timestamp": "2026-12-01T10:00:00Z",
+          "stop_timestamp": "2026-12-01T10:00:00Z"
+        }
+      ]
+    },
+    {
+      "uuid": "00000000-0000-0000-0000-000000000303",
+      "parent_message_uuid": "00000000-0000-0000-0000-000000000302",
+      "index": 3,
+      "created_at": "2026-12-01T10:00:00Z",
+      "updated_at": "2026-12-01T10:00:00Z",
+      "attachments": [],
+      "files": [],
+      "text": "",
+      "stop_reason": "stop_sequence",
+      "input_mode": "text",
+      "compaction_summary": null,
+      "sender": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_new",
+          "name": "WebSearch",
+          "input": {
+            "mode": "standard",
+            "query": "Rocky Mountain timed entry 2026"
+          },
+          "start_timestamp": "2026-12-01T10:00:00Z",
+          "stop_timestamp": "2026-12-01T10:00:00Z"
+        },
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_new",
+          "name": "WebSearch",
+          "is_error": false,
+          "start_timestamp": "2026-12-01T10:00:00Z",
+          "stop_timestamp": "2026-12-01T10:00:00Z",
+          "content": [
+            {
+              "type": "text",
+              "text": "Timed Entry Permit System\nhttps://www.nps.example.gov/romo/timed-entry.htm\n\nTrail Ridge Road (2026)\nhttps://www.example-wiki.org/wiki/Trail_Ridge_Road_(2026)\n\nhttps://www.recreation.example.gov/timed-entry/10086910"
+            }
+          ]
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_odd",
+          "name": "WebSearch",
+          "input": {
+            "query": "rmnp hours"
+          },
+          "start_timestamp": "2026-12-01T10:00:00Z",
+          "stop_timestamp": "2026-12-01T10:00:00Z"
+        },
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_odd",
+          "name": "WebSearch",
+          "is_error": false,
+          "start_timestamp": "2026-12-01T10:00:00Z",
+          "stop_timestamp": "2026-12-01T10:00:00Z",
+          "content": [
+            {
+              "type": "text",
+              "text": "Search is temporarily unavailable.\nTry again later."
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "Yes: Rocky Mountain still needs a timed-entry permit in summer.",
+          "citations": [],
+          "start_timestamp": "2026-12-01T10:00:00Z",
+          "stop_timestamp": "2026-12-01T10:00:00Z"
+        }
+      ]
+    }
+  ]
+}

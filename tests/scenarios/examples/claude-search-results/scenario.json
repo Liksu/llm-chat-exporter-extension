@@ -1,0 +1,66 @@
+{
+  "name": "claude-search-results",
+  "adapter": "claude",
+  "location": "https://claude.ai/chat/00000000-0000-0000-0000-000000000005",
+  "fakeDate": "2026-12-01T12:00:00Z",
+  "host": "https://claude.ai",
+  "mocks": [
+    {
+      "method": "GET",
+      "path": "/api/organizations",
+      "file": "organizations.json"
+    },
+    {
+      "method": "GET",
+      "path": "/api/organizations/00000000-0000-0000-0000-0000000000aa/chat_conversations/00000000-0000-0000-0000-000000000005",
+      "file": "conversation.json"
+    }
+  ],
+  "exports": [
+    {
+      "name": "md-default",
+      "message": {
+        "kind": "export",
+        "mode": "md",
+        "includeReasoning": false,
+        "includeDates": false,
+        "dateFormat": "iso-utc",
+        "inlineImages": true,
+        "inlineTextFiles": false,
+        "attachmentsAsMarkdown": false
+      },
+      "expectedFilename": "Search results-2026-12-01.md",
+      "expectedContent": "expected/md-default.md"
+    },
+    {
+      "name": "md-with-reasoning",
+      "message": {
+        "kind": "export",
+        "mode": "md",
+        "includeReasoning": true,
+        "includeDates": false,
+        "dateFormat": "iso-utc",
+        "inlineImages": true,
+        "inlineTextFiles": false,
+        "attachmentsAsMarkdown": false
+      },
+      "expectedFilename": "Search results-2026-12-01.md",
+      "expectedContent": "expected/md-with-reasoning.md"
+    },
+    {
+      "name": "zip-default",
+      "message": {
+        "kind": "export",
+        "mode": "zip",
+        "includeReasoning": false,
+        "includeDates": false,
+        "dateFormat": "iso-utc",
+        "inlineImages": false,
+        "inlineTextFiles": false,
+        "attachmentsAsMarkdown": false
+      },
+      "expectedFilename": "Search results-2026-12-01.zip",
+      "expectedContent": "expected/zip-default"
+    }
+  ]
+}

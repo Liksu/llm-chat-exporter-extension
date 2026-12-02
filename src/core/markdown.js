@@ -166,6 +166,9 @@
 
       case 'tool_result': {
         if (!opts.includeReasoning) return null;
+        // An adapter may give a readable form of the result (e.g. search
+        // results as a list of links) instead of the raw dump.
+        if (typeof block.md === 'string' && block.md) return block.md;
         const fence = fenceFor(block.text);
         const label = block.isError ? 'Tool error' : 'Tool result';
         return `**${label}**\n\n${fence}\n${block.text}\n${fence}`;
