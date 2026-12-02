@@ -453,5 +453,20 @@
   /** True for the Claude Docs connector's tools. */
   const isDocsTool = (name) => ns.claudeTools.is(name, ['batch', 'update'], ['Claude_Docs']);
 
-  ns.claudeWidgets = { render, widgetName, createDocs, isDocsTool };
+  /**
+   * image_search: the photos the reply shows ("Found and displayed 3
+   * images…"). The result carries them as a `{type:'image_gallery',
+   * images:[{url, title, source, page_url}], spare_images}` part -- the same
+   * shape in Nov 2026 chats and later ones; spare_images are never shown.
+   * Returns markdown or null.
+   */
+  const imageSearch = (content) => {
+    const parts = Array.isArray(content) ? content : [];
+    const images = parts
+      .filter((p) => isObject(p) && (p.type === 'image_gallery' || Array.isArray(p.images)))
+      .flatMap((p) => (Array.isArray(p.images) ? p.images : []));
+    return gallery(images) || null;
+  };
+
+  ns.claudeWidgets = { render, widgetName, createDocs, isDocsTool, imageSearch };
 })();

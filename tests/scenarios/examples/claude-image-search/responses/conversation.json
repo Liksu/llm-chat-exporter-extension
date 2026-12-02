@@ -1,0 +1,280 @@
+{
+  "uuid": "00000000-0000-0000-0000-000000000006",
+  "name": "Image search",
+  "model": "claude-sonnet-5-5",
+  "created_at": "2026-12-01T10:00:00Z",
+  "updated_at": "2026-12-01T10:00:00Z",
+  "current_leaf_message_uuid": "00000000-0000-0000-0000-000000000403",
+  "chat_messages": [
+    {
+      "uuid": "00000000-0000-0000-0000-000000000400",
+      "parent_message_uuid": "00000000-0000-4000-8000-000000000000",
+      "index": 0,
+      "created_at": "2026-12-01T10:00:00Z",
+      "updated_at": "2026-12-01T10:00:00Z",
+      "attachments": [],
+      "files": [],
+      "text": "",
+      "stop_reason": "stop_sequence",
+      "input_mode": "text",
+      "compaction_summary": null,
+      "sender": "human",
+      "content": [
+        {
+          "type": "text",
+          "text": "Show me Bryce Canyon.",
+          "citations": [],
+          "start_timestamp": "2026-12-01T10:00:00Z",
+          "stop_timestamp": "2026-12-01T10:00:00Z"
+        }
+      ]
+    },
+    {
+      "uuid": "00000000-0000-0000-0000-000000000401",
+      "parent_message_uuid": "00000000-0000-0000-0000-000000000400",
+      "index": 1,
+      "created_at": "2026-12-01T10:00:00Z",
+      "updated_at": "2026-12-01T10:00:00Z",
+      "attachments": [],
+      "files": [],
+      "text": "",
+      "stop_reason": "stop_sequence",
+      "input_mode": "text",
+      "compaction_summary": null,
+      "sender": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_old",
+          "name": "image_search",
+          "input": {
+            "query": "Bryce Canyon hoodoos",
+            "max_results": 3
+          },
+          "start_timestamp": "2026-12-01T10:00:00Z",
+          "stop_timestamp": "2026-12-01T10:00:00Z"
+        },
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_old",
+          "name": "image_search",
+          "is_error": false,
+          "start_timestamp": "2026-12-01T10:00:00Z",
+          "stop_timestamp": "2026-12-01T10:00:00Z",
+          "content": [
+            {
+              "type": "text",
+              "text": "<search_results>\n<item index=\"1\">\n<page_content>Found and displayed 2 images for 'Bryce Canyon hoodoos'</page_content>\n</item>\n</search_results>"
+            },
+            {
+              "type": "image_gallery",
+              "images": [
+                {
+                  "id": "img_1",
+                  "url": "https://photos.example.org/photos/1.jpg",
+                  "thumbnail_url": "https://photos.example.org/photos/1.jpg",
+                  "title": "Hoodoos at Sunset Point",
+                  "source": "photos.example.org",
+                  "page_url": "https://photos.example.org/gallery/1/",
+                  "width": 1600,
+                  "height": 1067,
+                  "thumbnail_width": 1600,
+                  "thumbnail_height": 1067,
+                  "telemetry": "{\"imageId\":\"0000\"}"
+                },
+                {
+                  "id": "img_2",
+                  "url": "https://pics.example.net/photos/2.jpg",
+                  "thumbnail_url": "https://pics.example.net/photos/2.jpg",
+                  "title": "Bryce [Amphitheater]",
+                  "source": "pics.example.net",
+                  "page_url": "https://pics.example.net/gallery/2/",
+                  "width": 1600,
+                  "height": 1067,
+                  "thumbnail_width": 1600,
+                  "thumbnail_height": 1067,
+                  "telemetry": "{\"imageId\":\"0000\"}"
+                }
+              ],
+              "is_expired": false,
+              "spare_images": [
+                {
+                  "id": "img_9",
+                  "url": "https://spare.example.org/photos/9.jpg",
+                  "thumbnail_url": "https://spare.example.org/photos/9.jpg",
+                  "title": "Spare, never shown",
+                  "source": "spare.example.org",
+                  "page_url": "https://spare.example.org/gallery/9/",
+                  "width": 1600,
+                  "height": 1067,
+                  "thumbnail_width": 1600,
+                  "thumbnail_height": 1067,
+                  "telemetry": "{\"imageId\":\"0000\"}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "Here are the hoodoos.",
+          "citations": [],
+          "start_timestamp": "2026-12-01T10:00:00Z",
+          "stop_timestamp": "2026-12-01T10:00:00Z"
+        }
+      ]
+    },
+    {
+      "uuid": "00000000-0000-0000-0000-000000000402",
+      "parent_message_uuid": "00000000-0000-0000-0000-000000000401",
+      "index": 2,
+      "created_at": "2026-12-01T10:00:00Z",
+      "updated_at": "2026-12-01T10:00:00Z",
+      "attachments": [],
+      "files": [],
+      "text": "",
+      "stop_reason": "stop_sequence",
+      "input_mode": "text",
+      "compaction_summary": null,
+      "sender": "human",
+      "content": [
+        {
+          "type": "text",
+          "text": "And Arches?",
+          "citations": [],
+          "start_timestamp": "2026-12-01T10:00:00Z",
+          "stop_timestamp": "2026-12-01T10:00:00Z"
+        }
+      ]
+    },
+    {
+      "uuid": "00000000-0000-0000-0000-000000000403",
+      "parent_message_uuid": "00000000-0000-0000-0000-000000000402",
+      "index": 3,
+      "created_at": "2026-12-01T10:00:00Z",
+      "updated_at": "2026-12-01T10:00:00Z",
+      "attachments": [],
+      "files": [],
+      "text": "",
+      "stop_reason": "stop_sequence",
+      "input_mode": "text",
+      "compaction_summary": null,
+      "sender": "assistant",
+      "content": [
+        {
+          "type": "tool_use",
+          "id": "toolu_new",
+          "name": "image_search",
+          "input": {
+            "query": "Delicate Arch"
+          },
+          "start_timestamp": "2026-12-01T10:00:00Z",
+          "stop_timestamp": "2026-12-01T10:00:00Z"
+        },
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_new",
+          "name": "image_search",
+          "is_error": false,
+          "start_timestamp": "2026-12-01T10:00:00Z",
+          "stop_timestamp": "2026-12-01T10:00:00Z",
+          "content": [
+            {
+              "type": "text",
+              "text": "Found and displayed 1 images for 'Delicate Arch':\n1. Delicate Arch at dusk"
+            },
+            {
+              "type": "image_gallery",
+              "images": [
+                {
+                  "id": "img_3",
+                  "url": "https://photos.example.org/photos/3.jpg",
+                  "thumbnail_url": "https://photos.example.org/photos/3.jpg",
+                  "title": "Delicate Arch at dusk",
+                  "source": "photos.example.org",
+                  "page_url": "https://photos.example.org/gallery/3/",
+                  "width": 1600,
+                  "height": 1067,
+                  "thumbnail_width": 1600,
+                  "thumbnail_height": 1067,
+                  "telemetry": "{\"imageId\":\"0000\"}"
+                }
+              ],
+              "is_expired": false,
+              "spare_images": [
+                {
+                  "id": "img_9",
+                  "url": "https://spare.example.org/photos/9.jpg",
+                  "thumbnail_url": "https://spare.example.org/photos/9.jpg",
+                  "title": "Spare, never shown",
+                  "source": "spare.example.org",
+                  "page_url": "https://spare.example.org/gallery/9/",
+                  "width": 1600,
+                  "height": 1067,
+                  "thumbnail_width": 1600,
+                  "thumbnail_height": 1067,
+                  "telemetry": "{\"imageId\":\"0000\"}"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_err",
+          "name": "image_search",
+          "input": {
+            "query": "Landscape Arch"
+          },
+          "start_timestamp": "2026-12-01T10:00:00Z",
+          "stop_timestamp": "2026-12-01T10:00:00Z"
+        },
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_err",
+          "name": "image_search",
+          "is_error": true,
+          "start_timestamp": "2026-12-01T10:00:00Z",
+          "stop_timestamp": "2026-12-01T10:00:00Z",
+          "content": [
+            {
+              "type": "text",
+              "text": "Image search failed."
+            }
+          ]
+        },
+        {
+          "type": "tool_use",
+          "id": "toolu_none",
+          "name": "image_search",
+          "input": {
+            "query": "Double Arch"
+          },
+          "start_timestamp": "2026-12-01T10:00:00Z",
+          "stop_timestamp": "2026-12-01T10:00:00Z"
+        },
+        {
+          "type": "tool_result",
+          "tool_use_id": "toolu_none",
+          "name": "image_search",
+          "is_error": false,
+          "start_timestamp": "2026-12-01T10:00:00Z",
+          "stop_timestamp": "2026-12-01T10:00:00Z",
+          "content": [
+            {
+              "type": "text",
+              "text": "No images found."
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "Delicate Arch is the famous one.",
+          "citations": [],
+          "start_timestamp": "2026-12-01T10:00:00Z",
+          "stop_timestamp": "2026-12-01T10:00:00Z"
+        }
+      ]
+    }
+  ]
+}

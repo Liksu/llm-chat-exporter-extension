@@ -211,7 +211,7 @@
       "axis": "output",
       "title": "Pictures found on the web (headline image, image rows, image search)",
       "providers": {
-        "claude": "unsupported",
+        "claude": "supported",
         "chatgpt": "supported",
         "gemini": "unknown"
       },

@@ -763,6 +763,11 @@
         });
         if (art) return [{ block: { kind: 'artifact_ref', artifactId: art.id } }, asResult];
       }
+      // Image search: the photos are shown in the reply itself.
+      if (ns.claudeTools.is(callName, 'image_search') && raw.is_error !== true) {
+        const md = ns.claudeWidgets.imageSearch(raw.content);
+        if (md) return [{ block: { kind: 'text', text: md } }, asResult];
+      }
       // Web search: the result links as a list (still reasoning, like the
       // collapsed step on the page), not a raw dump.
       if (ns.claudeTools.is(callName, SEARCH_TOOLS) && raw.is_error !== true) {
