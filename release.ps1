@@ -7,9 +7,9 @@
   `src/` folder into `releases/llm-chat-exporter-<version>.zip`, excluding
   Photoshop sources, sourcemaps, and OS / editor clutter.
 
-  Optionally prepends a `release-log.txt` entry (under `chrome-web-store/`)
-  with the version, today's date, and the supplied notes -- handy as a
-  paste-ready source for the "What's new" field in the CWS dashboard.
+  Optionally prepends a `release-log.md` entry (under `chrome-web-store/`)
+  with the version, today's date, and the supplied notes. It is our own
+  changelog: the CWS dashboard has no "What's new" field.
 
   The script lives at the project root and runs in the project root
   regardless of where it's invoked from.
@@ -22,7 +22,7 @@
 
 .PARAMETER ReleaseNotes
   Release notes for this version. If provided, prepended to
-  `chrome-web-store/release-log.txt`. Multi-line OK -- use a here-string
+  `chrome-web-store/release-log.md`. Multi-line OK -- use a here-string
   (`@"..."@`) when calling from a script, or just a normal quoted string
   for short notes from the prompt.
 
@@ -38,7 +38,7 @@
 .EXAMPLE
   .\release.ps1 -ReleaseNotes "Add Claude create_file support; fix Gemini image fetching."
 
-  Builds the zip AND prepends a v<ver> entry to chrome-web-store\release-log.txt.
+  Builds the zip AND prepends a v<ver> entry to chrome-web-store\release-log.md.
 #>
 [CmdletBinding()]
 param(
@@ -134,7 +134,7 @@ try {
     if (-not (Test-Path $cwsDir)) {
       New-Item -ItemType Directory -Path $cwsDir | Out-Null
     }
-    $logPath = Join-Path $cwsDir 'release-log.txt'
+    $logPath = Join-Path $cwsDir 'release-log.md'
     $date = Get-Date -Format 'yyyy-MM-dd'
 
     # Em dash inserted at runtime to keep this .ps1 source ASCII-only.

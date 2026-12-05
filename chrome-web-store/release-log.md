@@ -1,5 +1,25 @@
 ﻿# LLM Chat Exporter — Release Log
 
+## v0.7.60 — 2026-12-05
+
+Claude
+• Fixed: diagrams and other drawings Claude makes in a reply were missing from the export after claude.ai renamed its tools in December. They are exported again, in old and new chats.
+• Web searches list what they found as links (page title and address) instead of raw data.
+• Photos Claude finds with image search are in the export as pictures, each linking to its page.
+• Claude Sheets are exported as a table per sheet and a CSV file per sheet that keeps the formulas.
+• Whiteboards are exported as a readable outline: the boxes in reading order, grouped as on the board, and the arrows between them. Other items Claude builds from a template are exported with all their data, and pages or decks it publishes are exported as files, each with a link to open it on claude.ai.
+
+ChatGPT
+• Files behind Download buttons in interactive answers are downloaded and linked, like any file ChatGPT makes.
+• Small apps ChatGPT builds right in a reply are exported as their title and HTML code.
+• When ChatGPT rewrites a file later in the chat, the export has its latest version.
+• Tables in interactive answers are exported as tables.
+
+Gemini
+• Photos Gemini shows in its answers, also inside tables, are exported as pictures linking to the page they came from, with their caption and the site's name.
+• Weather cards are exported with the current conditions and the daily forecast as a table.
+• Fixed: a picture Gemini made could be exported twice.
+
 ## v0.7.57 — 2026-11-06
 
 ChatGPT
