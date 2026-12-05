@@ -31,6 +31,52 @@
   register('badge', { kind: 'wrap', wrap: (s) => `_(${s})_` });
   register('title', { kind: 'wrap', wrap: (s) => `**${s}**` });
 
+  // <table><table-row><table-cell>…</table-cell>…</table-row>…</table>
+  // (Dec 2026: a stops table with a photo, a description with a link, the
+  // time) → a markdown table, its first row the header. A cell's lines
+  // (title, text, link) are joined with <br>, as for Claude's sheets; its
+  // pictures and links stay in it. Cells and rows travel up to their
+  // container between private markers.
+  const CELL = '\u0001';
+  const ROW = '\u0002';
+  const cellText = (s) =>
+    s
+      .split('\n')
+      .map((l) => l.trim())
+      .filter(Boolean)
+      .join('<br>')
+      .replace(/\\?\|/g, '\\|');
+  const between = (s, mark) => {
+    const parts = s.split(mark);
+    return parts.filter((_, i) => i % 2 === 1);
+  };
+  register(['table-cell', 'TableCell'], {
+    kind: 'collect',
+    render: (a, inner, ctx) => {
+      const text = cellText(inner.replace(/[\u0001\u0002]/g, ''));
+      return ctx.parent('table-row') || ctx.parent('TableRow') ? `${CELL}${text}${CELL}` : text;
+    },
+  });
+  register(['table-row', 'TableRow'], {
+    kind: 'collect',
+    render: (a, inner, ctx) => {
+      const cells = between(inner, CELL);
+      if (ctx.parent('table') || ctx.parent('Table')) return `${ROW}${cells.join(CELL)}${ROW}`;
+      return cells.filter(Boolean).join(' — ');
+    },
+  });
+  register(['table', 'Table'], {
+    kind: 'collect',
+    render: (a, inner) => {
+      const rows = between(inner, ROW).map((r) => r.split(CELL));
+      if (!rows.length) return '';
+      const width = Math.max(...rows.map((r) => r.length));
+      const line = (r) => `| ${[...r, ...Array(width - r.length).fill('')].join(' | ')} |`.replace(/ {2,}\|/g, ' |');
+      const [head, ...body] = rows;
+      return `\n\n${[line(head), `|${'---|'.repeat(width)}`, ...body.map(line)].join('\n')}\n\n`;
+    },
+  });
+
   register(['spacer', 'Spacer'], { kind: 'drop' });
   register('WritingBlock', { kind: 'draft' });
 

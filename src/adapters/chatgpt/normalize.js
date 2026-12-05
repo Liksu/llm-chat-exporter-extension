@@ -1301,7 +1301,13 @@
           const refs = extractSandboxLinks(item.block.text);
           for (const ref of refs) {
             if (sandboxPathsSeen.has(ref.sandboxPath)) {
-              if (ref.asImage) sandboxPathsSeen.get(ref.sandboxPath).asImage = true;
+              const seen = sandboxPathsSeen.get(ref.sandboxPath);
+              if (ref.asImage) seen.asImage = true;
+              // Linked again later: often a new version written to the same
+              // path ("Download updated report.md"). The download is keyed
+              // by message, so remember every one; content.js tries the
+              // latest first and falls back to earlier ones.
+              if (!seen.sandboxMessageIds.includes(m.id)) seen.sandboxMessageIds.push(m.id);
               continue;
             }
             const att = {
@@ -1310,7 +1316,8 @@
               mime: 'application/octet-stream',
               isSandbox: true,
               sandboxPath: ref.sandboxPath,
-              sandboxMessageId: m.id,
+              sandboxMessageId: m.id, // the first message linking it
+              sandboxMessageIds: [m.id], // every one, in chat order
               fromInlineLink: true,
             };
             if (ref.asImage) att.asImage = true;

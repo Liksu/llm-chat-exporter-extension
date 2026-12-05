@@ -782,6 +782,110 @@ test('chatgpt genui: attribute values with quotes', () => {
 });
 
 /**
+ * Files and pages behind buttons (Dec 2026): a file card's Download button
+ * runs GenUI.openUrl("sandbox:…") instead of the old [label](sandbox:…)
+ * link; an <AppBlock> is an inline HTML app. Old links stay as they were;
+ * the static version (safety net) gets the same links.
+ */
+test('chatgpt genui: buttons that open files or pages, app blocks', () => {
+  const { render, unrendered } = loadGenui();
+  const card = [
+    'Old: [report.md](sandbox:/mnt/data/report.md)',
+    '',
+    '<row align="center">',
+    '  <box gap=1 flex=1>',
+    '    **zerno-dark.html**',
+    '    <caption>Self-contained HTML</caption>',
+    '  </box>',
+    '  <button onClick={()=>GenUI.openUrl("sandbox:/mnt/data/zerno-dark.html")} variant="outline"><icon name="download"/> Download</button>',
+    '</row>',
+    '<button variant="outline" onClick={() => GenUI.openUrl(\'https://www.google.com/maps/dir/A/B/\')}>Route</button>',
+    '<button onClick={()=>GenUI.openUrl("javascript:alert(1)")}>Bad</button>',
+    '<button onClick={()=>GenUI.copy("x")}>Copy</button>',
+  ].join('\n');
+  const md = render(card, { model_dil_v2: {} });
+  assert.match(md, /^Old: \[report\.md\]\(sandbox:\/mnt\/data\/report\.md\)$/m);
+  assert.match(md, /^\[Download\]\(sandbox:\/mnt\/data\/zerno-dark\.html\)$/m);
+  assert.match(md, /^\[Route\]\(https:\/\/www\.google\.com\/maps\/dir\/A\/B\/\)$/m);
+  assert.doesNotMatch(md, /Bad|javascript|Copy|GenUI/);
+  assert.equal(unrendered(md), false);
+
+  // An app block: its title, then its source untouched (its own buttons,
+  // braces and backticks too).
+  const app = render(
+    ['Preview:', '', '<AppBlock title="Zerno — Dark" app_block_id="z" variant="inline">', '<div id="z"><button onclick="go()">Go</button>{x} `y`</div>', '</AppBlock>', '', 'After.'].join('\n'),
+    { model_dil_v2: {} }
+  );
+  assert.match(app, /^🧩 \*\*Zerno — Dark\*\* _\(interactive app, source\)_\n\n```html\n<div id="z"><button onclick="go\(\)">Go<\/button>\{x\} `y`<\/div>\n```\n\nAfter\.$/m);
+  assert.equal(unrendered(app), false);
+
+  // The safety net (a component this doesn't know): the static version's
+  // bare "[Download]" becomes the link; a button it doesn't show at all
+  // keeps its link at the end; other bare buttons are still dropped.
+  const meta = (fallbackMarkdown) => ({ model_dil_v2: { fallbackMarkdown } });
+  const unknown = `<Mystery a={b}/>\n${card}`;
+  let fb = render(unknown, meta('**zerno-dark.html**\n\nSelf-contained HTML\n\n[Download]\n\n[Prev] / [Next]'));
+  assert.match(fb, /^\[Download\]\(sandbox:\/mnt\/data\/zerno-dark\.html\)$/m);
+  assert.match(fb, /\n\n\[Route\]\(https:\/\/www\.google\.com\/maps\/dir\/A\/B\/\)$/);
+  assert.doesNotMatch(fb, /Prev|Next|javascript/);
+  fb = render(unknown, meta('**zerno-dark.html**\n\nSelf-contained HTML'));
+  assert.match(fb, /\[Download zerno-dark\.html\]\(sandbox:\/mnt\/data\/zerno-dark\.html\)/);
+  // The link already there: not added twice.
+  fb = render(unknown, meta('[Get it](sandbox:/mnt/data/zerno-dark.html)'));
+  assert.equal(fb.split('zerno-dark.html').length - 1, 1);
+});
+
+/**
+ * GenUI tables (Dec 2026): <table>/<table-row>/<table-cell> → a markdown
+ * table, the first row its header; a cell's lines joined with <br>, its
+ * pictures and links kept, | escaped; short rows padded. The old pipe
+ * tables the model writes as markdown are untouched.
+ */
+test('chatgpt genui: tables', () => {
+  const { render, unrendered } = loadGenui();
+  const meta = genuiMeta([['AsyncImage', { images: [{ url: 'https://p/a', content_url: 'https://i/a.jpg', title: 'Arch' }] }]]);
+  const md = render([
+    '| Old | Table |',
+    '|---|---|',
+    '| a | b |',
+    '',
+    '<table>',
+    '  <table-row>',
+    '    <table-cell width="100px">Photo</table-cell>',
+    '    <table-cell>Place and description</table-cell>',
+    '    <table-cell>Time needed</table-cell>',
+    '  </table-row>',
+    '  <table-row>',
+    '    <table-cell><AsyncImage query="arch" aspectRatio="4:3"/></table-cell>',
+    '    <table-cell>**Delicate Arch**',
+    '',
+    '      A 3-mile hike | exposed.',
+    '',
+    '      [Google Maps](https://www.google.com/maps/search/?api=1&query=Delicate+Arch)</table-cell>',
+    '    <table-cell>3–4 h</table-cell>',
+    '  </table-row>',
+    '  <table-row>',
+    '    <table-cell></table-cell>',
+    '    <table-cell>Moab</table-cell>',
+    '  </table-row>',
+    '</table>',
+    '',
+    'After.',
+  ].join('\n'), meta);
+  assert.match(md, /^\| Old \| Table \|\n\|---\|---\|\n\| a \| b \|$/m);
+  assert.match(md, /^\| Photo \| Place and description \| Time needed \|\n\|---\|---\|---\|$/m);
+  assert.match(md, /^\| \[!\[Arch\]\(https:\/\/i\/a\.jpg\)\]\(https:\/\/p\/a\) \| \*\*Delicate Arch\*\*<br>A 3-mile hike \\\| exposed\.<br>\[Google Maps\]\(https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=Delicate\+Arch\) \| 3–4 h \|$/m);
+  assert.match(md, /^\| \| Moab \| \|$/m);
+  assert.match(md, /\n\nAfter\.$/);
+  assert.equal(unrendered(md), false);
+  const { audit } = require('../tools/audit-export');
+  assert.deepEqual(audit({ md: `# C\n\n## Assistant\n\n${md}\n`, files: new Map() }).filter((f) => f.severity === 'error'), []);
+  // A row or a cell outside its container: its text, nothing lost.
+  assert.equal(render('<table-row><table-cell>a</table-cell><table-cell>b</table-cell></table-row>', { model_dil_v2: {} }), 'a — b');
+  assert.equal(render('<table-cell>**x**</table-cell>', { model_dil_v2: {} }), '**x**');
+});
+
+/**
  * ChatGPT generative UI named widgets, from their resolved results (in the
  * order of their ids in `constants`) or their own attributes.
  */

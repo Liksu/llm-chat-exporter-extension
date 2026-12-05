@@ -1,0 +1,136 @@
+{
+  "name": "chatgpt-sandbox-files",
+  "adapter": "chatgpt",
+  "location": "https://chatgpt.com/c/00000000-0000-0000-0000-000000000009",
+  "fakeDate": "2025-12-02T12:00:00Z",
+  "host": "https://chatgpt.com",
+  "auth": {
+    "chatgpt-token": "mock-token"
+  },
+  "mocks": [
+    {
+      "method": "GET",
+      "path": "/backend-api/conversation/00000000-0000-0000-0000-000000000009",
+      "file": "conversation.json"
+    },
+    {
+      "method": "GET",
+      "path": "/backend-api/conversation/00000000-0000-0000-0000-000000000009/interpreter/download",
+      "queryMatch": {
+        "message_id": "msg-2",
+        "sandbox_path": "/mnt/data/report.md"
+      },
+      "file": "download-0.json",
+      "contentType": "application/json"
+    },
+    {
+      "method": "GET",
+      "path": "/backend-api/estuary/content",
+      "queryMatch": {
+        "id": "file_00000000000000000000000000000000"
+      },
+      "file": "report-v1.md",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "method": "GET",
+      "path": "/backend-api/conversation/00000000-0000-0000-0000-000000000009/interpreter/download",
+      "queryMatch": {
+        "message_id": "msg-4",
+        "sandbox_path": "/mnt/data/report.md"
+      },
+      "file": "download-1.json",
+      "contentType": "application/json"
+    },
+    {
+      "method": "GET",
+      "path": "/backend-api/estuary/content",
+      "queryMatch": {
+        "id": "file_00000000000000000000000000000001"
+      },
+      "file": "report-v2.md",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "method": "GET",
+      "path": "/backend-api/conversation/00000000-0000-0000-0000-000000000009/interpreter/download",
+      "queryMatch": {
+        "message_id": "msg-6",
+        "sandbox_path": "/mnt/data/notes.txt"
+      },
+      "file": "download-2.json",
+      "contentType": "application/json"
+    },
+    {
+      "method": "GET",
+      "path": "/backend-api/estuary/content",
+      "queryMatch": {
+        "id": "file_00000000000000000000000000000002"
+      },
+      "file": "notes-v1.txt",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "method": "GET",
+      "path": "/backend-api/conversation/00000000-0000-0000-0000-000000000009/interpreter/download",
+      "queryMatch": {
+        "message_id": "msg-6",
+        "sandbox_path": "/mnt/data/deck.pptx"
+      },
+      "file": "download-3.json",
+      "contentType": "application/json"
+    },
+    {
+      "method": "GET",
+      "path": "/backend-api/estuary/content",
+      "queryMatch": {
+        "id": "file_00000000000000000000000000000003"
+      },
+      "file": "deck.bin",
+      "contentType": "application/octet-stream"
+    },
+    {
+      "method": "GET",
+      "path": "/backend-api/conversation/00000000-0000-0000-0000-000000000009/interpreter/download",
+      "queryMatch": {
+        "message_id": "msg-8",
+        "sandbox_path": "/mnt/data/notes.txt"
+      },
+      "file": "not-found.json",
+      "contentType": "application/json",
+      "status": 404
+    }
+  ],
+  "exports": [
+    {
+      "name": "md-default",
+      "message": {
+        "kind": "export",
+        "mode": "md",
+        "includeReasoning": false,
+        "includeDates": false,
+        "dateFormat": "iso-utc",
+        "inlineImages": true,
+        "inlineTextFiles": false,
+        "attachmentsAsMarkdown": false
+      },
+      "expectedFilename": "Sandbox files-2025-12-02.md",
+      "expectedContent": "expected/md-default.md"
+    },
+    {
+      "name": "zip-default",
+      "message": {
+        "kind": "export",
+        "mode": "zip",
+        "includeReasoning": false,
+        "includeDates": false,
+        "dateFormat": "iso-utc",
+        "inlineImages": false,
+        "inlineTextFiles": false,
+        "attachmentsAsMarkdown": false
+      },
+      "expectedFilename": "Sandbox files-2025-12-02.zip",
+      "expectedContent": "expected/zip-default"
+    }
+  ]
+}

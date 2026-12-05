@@ -10,7 +10,9 @@
  *   <slider min max value marks/>  → 🎚️ 18 (0–30)
  *   <input value/> <textarea/> <date-picker/> → `value`, or ____ when
  *                                    empty (with its placeholder)
- *   <button>…</button>             → nothing (an action, not content)
+ *   <button>…</button>             → nothing (an action, not content);
+ *                                    one that opens a URL (a file card's
+ *                                    Download, GenUI.openUrl) → [label](url)
  *   <pressable>…</pressable>       → its content as one list item (a card
  *                                    you can tap, one of a list)
  *
@@ -20,7 +22,7 @@
   const ns = (self.__exporter = self.__exporter || {});
   const g = (ns.chatgptGenui = ns.chatgptGenui || {});
   const { register } = g.registry;
-  const { isObject, oneLine, str, listItem } = g.util;
+  const { isObject, oneLine, str, listItem, linkText } = g.util;
 
   const option = (selected, label) => `- ${selected ? '◉' : '○'} ${label}`;
   const same = (a, b) => a != null && b != null && String(a) === String(b);
@@ -76,6 +78,22 @@
     },
   });
 
-  register(['button', 'Button'], { kind: 'collect', render: () => '' });
+  // A button that opens a file or a page is the link to it: the label it
+  // shows, else the file's name. render.js puts the URL in `_openUrl`.
+  register(['button', 'Button'], {
+    kind: 'collect',
+    line: true,
+    render: (a, inner) => {
+      const url = str(a._openUrl);
+      if (!url) return '';
+      let name = url.split(/[/?#]/).filter(Boolean).pop() || url;
+      try {
+        name = decodeURIComponent(name);
+      } catch (_) {
+        /* leave as is */
+      }
+      return `[${linkText(oneLine(inner) || name)}](${url})`;
+    },
+  });
   register('pressable', { kind: 'collect', line: true, render: (a, inner) => listItem(inner) });
 })();

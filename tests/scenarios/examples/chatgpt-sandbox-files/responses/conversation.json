@@ -1,0 +1,255 @@
+{
+ "title": "Sandbox files",
+ "create_time": 1764700000,
+ "update_time": 1764700600,
+ "default_model_slug": "gpt-6-2",
+ "current_node": "msg-8",
+ "mapping": {
+  "root": {
+   "id": "root",
+   "message": null,
+   "parent": null,
+   "children": [
+    "msg-1"
+   ]
+  },
+  "msg-1": {
+   "id": "msg-1",
+   "message": {
+    "id": "msg-1",
+    "author": {
+     "role": "user",
+     "name": null,
+     "metadata": {}
+    },
+    "create_time": 1764700000,
+    "content": {
+     "content_type": "text",
+     "parts": [
+      "Make a report.md I can download."
+     ]
+    },
+    "status": "finished_successfully",
+    "end_turn": null,
+    "weight": 1,
+    "metadata": {},
+    "recipient": "all",
+    "channel": null
+   },
+   "parent": "root",
+   "children": [
+    "msg-2"
+   ]
+  },
+  "msg-2": {
+   "id": "msg-2",
+   "message": {
+    "id": "msg-2",
+    "author": {
+     "role": "assistant",
+     "name": null,
+     "metadata": {}
+    },
+    "create_time": 1764700060,
+    "content": {
+     "content_type": "text",
+     "parts": [
+      "Here it is: [Download report.md](sandbox:/mnt/data/report.md)"
+     ]
+    },
+    "status": "finished_successfully",
+    "end_turn": true,
+    "weight": 1,
+    "metadata": {
+     "model_slug": "gpt-6-2"
+    },
+    "recipient": "all",
+    "channel": "final"
+   },
+   "parent": "msg-1",
+   "children": [
+    "msg-3"
+   ]
+  },
+  "msg-3": {
+   "id": "msg-3",
+   "message": {
+    "id": "msg-3",
+    "author": {
+     "role": "user",
+     "name": null,
+     "metadata": {}
+    },
+    "create_time": 1764700120,
+    "content": {
+     "content_type": "text",
+     "parts": [
+      "Add a Recommendations section."
+     ]
+    },
+    "status": "finished_successfully",
+    "end_turn": null,
+    "weight": 1,
+    "metadata": {},
+    "recipient": "all",
+    "channel": null
+   },
+   "parent": "msg-2",
+   "children": [
+    "msg-4"
+   ]
+  },
+  "msg-4": {
+   "id": "msg-4",
+   "message": {
+    "id": "msg-4",
+    "author": {
+     "role": "assistant",
+     "name": null,
+     "metadata": {}
+    },
+    "create_time": 1764700180,
+    "content": {
+     "content_type": "text",
+     "parts": [
+      "Updated: [Download updated report.md](sandbox:/mnt/data/report.md)"
+     ]
+    },
+    "status": "finished_successfully",
+    "end_turn": true,
+    "weight": 1,
+    "metadata": {
+     "model_slug": "gpt-6-2"
+    },
+    "recipient": "all",
+    "channel": "final"
+   },
+   "parent": "msg-3",
+   "children": [
+    "msg-5"
+   ]
+  },
+  "msg-5": {
+   "id": "msg-5",
+   "message": {
+    "id": "msg-5",
+    "author": {
+     "role": "user",
+     "name": null,
+     "metadata": {}
+    },
+    "create_time": 1764700240,
+    "content": {
+     "content_type": "text",
+     "parts": [
+      "Now the notes and a deck."
+     ]
+    },
+    "status": "finished_successfully",
+    "end_turn": null,
+    "weight": 1,
+    "metadata": {},
+    "recipient": "all",
+    "channel": null
+   },
+   "parent": "msg-4",
+   "children": [
+    "msg-6"
+   ]
+  },
+  "msg-6": {
+   "id": "msg-6",
+   "message": {
+    "id": "msg-6",
+    "author": {
+     "role": "assistant",
+     "name": null,
+     "metadata": {}
+    },
+    "create_time": 1764700300,
+    "content": {
+     "content_type": "text",
+     "parts": [
+      "Notes: [notes.txt](sandbox:/mnt/data/notes.txt)\n\n<row align=\"center\">\n  <icon name=\"file-code\" size=\"3xl\" color=\"secondary\"/>\n  <box gap=1 flex=1>\n    **deck.pptx**\n    <caption>PowerPoint · 3 slides</caption>\n  </box>\n  <button onClick={()=>GenUI.openUrl(\"sandbox:/mnt/data/deck.pptx\")} color=\"secondary\" variant=\"outline\"><icon name=\"download\"/> Download</button>\n</row>\n\n<button onClick={()=>GenUI.copy(\"x\")}>Copy</button>"
+     ]
+    },
+    "status": "finished_successfully",
+    "end_turn": true,
+    "weight": 1,
+    "metadata": {
+     "model_slug": "gpt-6-2",
+     "model_dil_v2": {
+      "constants": {},
+      "appData": {
+       "opGenui": {
+        "componentResults": {}
+       }
+      }
+     }
+    },
+    "recipient": "all",
+    "channel": "final"
+   },
+   "parent": "msg-5",
+   "children": [
+    "msg-7"
+   ]
+  },
+  "msg-7": {
+   "id": "msg-7",
+   "message": {
+    "id": "msg-7",
+    "author": {
+     "role": "user",
+     "name": null,
+     "metadata": {}
+    },
+    "create_time": 1764700360,
+    "content": {
+     "content_type": "text",
+     "parts": [
+      "Update the notes."
+     ]
+    },
+    "status": "finished_successfully",
+    "end_turn": null,
+    "weight": 1,
+    "metadata": {},
+    "recipient": "all",
+    "channel": null
+   },
+   "parent": "msg-6",
+   "children": [
+    "msg-8"
+   ]
+  },
+  "msg-8": {
+   "id": "msg-8",
+   "message": {
+    "id": "msg-8",
+    "author": {
+     "role": "assistant",
+     "name": null,
+     "metadata": {}
+    },
+    "create_time": 1764700420,
+    "content": {
+     "content_type": "text",
+     "parts": [
+      "Done: [notes.txt](sandbox:/mnt/data/notes.txt)"
+     ]
+    },
+    "status": "finished_successfully",
+    "end_turn": true,
+    "weight": 1,
+    "metadata": {
+     "model_slug": "gpt-6-2"
+    },
+    "recipient": "all",
+    "channel": "final"
+   },
+   "parent": "msg-7",
+   "children": []
+  }
+ }
+}

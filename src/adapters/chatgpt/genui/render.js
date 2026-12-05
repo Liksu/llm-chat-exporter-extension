@@ -40,6 +40,93 @@
   const { svgMarkup } = g.svg;
   const registry = g.registry;
 
+  /**
+   * The URL a handler opens: `()=>GenUI.openUrl("sandbox:/mnt/data/x.pptx")`
+   * (any quotes, a block body too). Only sandbox files and web pages --
+   * anything else isn't a link worth keeping. '' when it opens nothing.
+   */
+  const OPEN_URL_RE = /\bGenUI\s*\.\s*openUrl\s*\(\s*(["'`])((?:sandbox:|https?:\/\/)[^"'`\s]+)\1\s*\)/;
+  const openUrlOf = (expr) => {
+    const m = typeof expr === 'string' ? OPEN_URL_RE.exec(expr) : null;
+    return m ? m[2] : '';
+  };
+
+  /**
+   * <AppBlock title="…" app_block_id="…" variant="inline">html…</AppBlock>:
+   * a small HTML/JS app the page runs inline (a landing preview, an
+   * editable board). Exported as the server's static version shows it: the
+   * title, then the source as an html block.
+   */
+  const APP_BLOCK_RE = /<AppBlock\b((?:[^>"']|"[^"]*"|'[^']*')*)>([\s\S]*?)<\/AppBlock>/g;
+  const appBlock = (attrSrc, body) => {
+    const tag = parseTag(`<AppBlock${attrSrc}>`, 0);
+    const title = tag && typeof tag.attrs.title === 'string' ? tag.attrs.title.trim().replace(/\s+/g, ' ') : '';
+    const code = body.replace(/^\n+|\s+$/g, '');
+    const run = Math.max(0, ...(code.match(/`+/g) || []).map((r) => r.length));
+    const fence = '`'.repeat(Math.max(3, run + 1));
+    return `🧩 **${title || 'App'}** _(interactive app, source)_\n\n${fence}html\n${code}\n${fence}`;
+  };
+
+  /**
+   * Buttons that open something, in order: [{label, url}] from the raw
+   * genui text -- for the static version, where they are bare "[label]".
+   */
+  const openButtons = (text) => {
+    const found = [];
+    let i = text.indexOf('<button');
+    while (i >= 0) {
+      const tag = parseTag(text, i);
+      if (tag && !tag.closing) {
+        const url = tag.exprs.map((k) => openUrlOf(tag.attrs[k])).find(Boolean);
+        const close = text.indexOf('</button>', tag.end);
+        if (url && !tag.selfClosing && close >= 0) {
+          const label = text.slice(tag.end, close).replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim();
+          found.push({ label, url });
+        }
+      }
+      i = text.indexOf('<button', i + 1);
+    }
+    return found;
+  };
+
+  /** The last part of a URL's path: a sandbox file's name. */
+  const urlName = (url) => {
+    const name = url.split(/[/?#]/).filter(Boolean).pop() || url;
+    try {
+      return decodeURIComponent(name);
+    } catch (_) {
+      return name;
+    }
+  };
+  const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+  /**
+   * In the static version: each opening button's bare "[label]" (in order)
+   * becomes "[label](url)"; one it can't find gets its link at the end.
+   */
+  const linkButtons = (md, buttons) => {
+    let at = 0;
+    const tail = [];
+    for (const { label, url } of buttons) {
+      if (md.includes(`](${url})`)) continue;
+      const re = new RegExp(`\\[${label ? escapeRe(label) : '[^\\]\\n]*'}\\](?![(:])`, 'g');
+      re.lastIndex = at;
+      const m = re.exec(md);
+      const text = (label || urlName(url)).replace(/[[\]]/g, '');
+      if (m) {
+        const link = `[${text}](${url})`;
+        md = md.slice(0, m.index) + link + md.slice(m.index + m[0].length);
+        at = m.index + link.length;
+      } else {
+        // A file says which ("Download zerno-dark.html"); a page link keeps
+        // the button's own label ("Route").
+        const file = label && url.startsWith('sandbox:') ? ` ${urlName(url)}` : '';
+        tail.push(`[${text}${file}](${url})`);
+      }
+    }
+    return tail.length ? `${md}\n\n${tail.join('\n\n')}` : md;
+  };
+
   /** Grid cells → a list, one item per cell (listItem). */
   const gridList = (cells) => {
     const items = cells.map(listItem).filter(Boolean);
@@ -111,9 +198,15 @@
       }
       i = tag.end;
       const { name } = tag;
-      // Values nobody worked out (handlers, unknown state) aren't data.
+      // Values nobody worked out (handlers, unknown state) aren't data --
+      // except a handler that opens a URL (a file card's Download button,
+      // Dec 2026): what it opens is kept as `_openUrl` for the component.
       const attrs = { ...tag.attrs };
-      for (const k of tag.exprs) delete attrs[k];
+      for (const k of tag.exprs) {
+        const url = openUrlOf(tag.attrs[k]);
+        if (url) attrs._openUrl = url;
+        delete attrs[k];
+      }
       if (spec.kind === 'draft') {
         if (tag.selfClosing) continue;
         if (!tag.closing) {
@@ -213,7 +306,7 @@
    * cite → source links, filecite → the file, image_group → the pictures,
    * genui{"map_widget_v2": {…}} → that component's renderer.
    */
-  const fallback = (meta) => {
+  const fallback = (meta, text = '') => {
     const dil = isObject(meta) && isObject(meta.model_dil_v2) ? meta.model_dil_v2 : {};
     if (typeof dil.fallbackMarkdown !== 'string' || !dil.fallbackMarkdown.trim()) return null;
     const state = newState(resolvedData(meta));
@@ -258,8 +351,12 @@
         }
         return marker; // entity, url, …: normalize.js
       })
-      // Its buttons, shown as bracketed labels with no link ("[Previous] /
-      // [Next]"): dropped, as in our own rendering.
+      // A button that opens a file or a page (GenUI.openUrl in the genui
+      // text) is the link to it, as in our own rendering; any it doesn't
+      // show still gets its link at the end, so the file isn't lost.
+      .replace(/^[\s\S]*$/, (md) => linkButtons(md, openButtons(text)))
+      // Its other buttons, shown as bracketed labels with no link
+      // ("[Previous] / [Next]"): dropped, as in our own rendering.
       .replace(/^[ \t]*\[[^\]\n]*\](?![(:])(?:[ \t]*[/|·]?[ \t]*\[[^\]\n]*\](?![(:]))*[ \t]*$/gm, '')
       .replace(/\n{3,}/g, '\n\n')
       .trim();
@@ -318,7 +415,10 @@
       // are touched; SVG drawings after the templates are expanded (their
       // shapes repeat with {#each}), so their tags aren't rendered (an
       // SVG's <text> is not the layout tag).
-      const masked = expandTemplates(c.text.replace(CODE_SPAN_RE, (s, run) => (run ? mask(s) : s)), scope)
+      // An <AppBlock> (an HTML/JS app shown inline, Dec 2026) is its source,
+      // untouched: masked before anything reads its tags or braces.
+      const apps = c.text.replace(APP_BLOCK_RE, (s, attrs, body) => `\n\n${mask(appBlock(attrs, body))}\n\n`);
+      const masked = expandTemplates(apps.replace(CODE_SPAN_RE, (s, run) => (run ? mask(s) : s)), scope)
         .replace(/<svg\b[\s\S]*?<\/svg>/g, (s) => `\n\n${mask(svgMarkup(s))}\n\n`);
       // Tidy the blank lines and stray hard breaks the removed tags left.
       const trailing = /\n*$/.exec(masked)[0];
@@ -332,7 +432,7 @@
         .replace(/\u0000(\d+)\u0000/g, (_, n) => spans[Number(n)]);
     }
     out = out.trim();
-    return unrendered(out) ? fallback(meta) || out : out;
+    return unrendered(out) ? fallback(meta, text) || out : out;
   };
 
   /** True when the message was written for the generative UI renderer. */

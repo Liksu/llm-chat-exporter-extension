@@ -1,0 +1,14 @@
+{
+  "title": "Sandbox files",
+  "sourceLLM": "chatgpt",
+  "model": "gpt-6-2",
+  "createdAt": "2025-12-02T18:26:40.000Z",
+  "updatedAt": "2025-12-02T18:36:40.000Z",
+  "exportedAt": "2025-12-02T12:00:00.000Z",
+  "counts": {
+    "turns": 8,
+    "artifacts": 0,
+    "assets": 0,
+    "files": 3
+  }
+}

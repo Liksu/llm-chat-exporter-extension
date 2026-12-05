@@ -75,18 +75,30 @@
     //   - regular uploads     → fetchFile(fileUuid, convId, token)
     //   - sandbox/interpreter → fetchSandboxFile(convId, msgId, path, token)
     // The latter is identified by `att.isSandbox` set during normalize.
+    // A sandbox file linked from several messages may have been rewritten
+    // in between; the download is per message, so the latest link gives
+    // the latest version. An earlier one is the fallback (the first link
+    // is what older exports used).
+    const fetchSandbox = async (att) => {
+      const ids = (Array.isArray(att.sandboxMessageIds) && att.sandboxMessageIds.length
+        ? att.sandboxMessageIds
+        : [att.sandboxMessageId]).slice().reverse();
+      let lastErr;
+      for (const id of ids) {
+        try {
+          return await chatgptApi.fetchSandboxFile(convId, id, att.sandboxPath, token);
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+      throw lastErr;
+    };
+
     if (mode === 'zip') {
       for (const { turnIndex, attIndex } of binaryAttachmentRefs) {
         const att = conversation.turns[turnIndex].attachments[attIndex];
         try {
-          const r = att.isSandbox
-            ? await chatgptApi.fetchSandboxFile(
-                convId,
-                att.sandboxMessageId,
-                att.sandboxPath,
-                token
-              )
-            : await chatgptApi.fetchFile(att.fileUuid, convId, token);
+          const r = att.isSandbox ? await fetchSandbox(att) : await chatgptApi.fetchFile(att.fileUuid, convId, token);
           att.bytes = r.bytes;
           if (r.mime && (!att.mime || att.mime === 'application/octet-stream')) {
             att.mime = r.mime;
@@ -111,7 +123,7 @@
         const att = conversation.turns[turnIndex].attachments[attIndex];
         if (!att.isSandbox || !att.asImage) continue;
         try {
-          const r = await chatgptApi.fetchSandboxFile(convId, att.sandboxMessageId, att.sandboxPath, token);
+          const r = await fetchSandbox(att);
           const mime = utils.sniffImageMime(r.bytes);
           if (mime) sandboxRewriteMap.set(att.sandboxPath, `data:${mime};base64,${utils.uint8ToBase64(r.bytes)}`);
         } catch (err) {
