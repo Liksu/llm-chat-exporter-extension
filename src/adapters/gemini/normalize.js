@@ -83,13 +83,16 @@
  *     candidate[30][N] -- becomes an artifact, referenced where the chip was
  *   http://googleusercontent.com/deep_research_confirmation_content/<N>
  *     the Deep Research plan card -- becomes the plan as text
+ *   http://googleusercontent.com/card_content/<N>  (seen 2026-12)
+ *     a card drawn from JSON in the candidate (Google Weather) -- becomes
+ *     markdown (components.js card)
  * Components written as tags (<Callout>, <TemplateWidget>…) are turned into
  * markdown by components.js.
  */
 (function () {
   const ns = (self.__exporter = self.__exporter || {});
   const { isTextLikeMime, sanitizeFilename, log } = ns.utils;
-  const { render: renderComponents } = ns.geminiComponents;
+  const { render: renderComponents, card: renderCard } = ns.geminiComponents;
 
   // ---------------------------------------------------------------------- //
   //  Round walker                                                           //
@@ -488,6 +491,25 @@
     return [`📋 **Research plan: ${plan[0].trim()}**`, ...(steps.length ? ['', ...steps] : [])].join('\n');
   };
 
+  /**
+   * The data of a card shown at a `card_content/<N>` placeholder (weather,
+   * seen 2026-12): [url, null, null, "<JSON>"] in the round's candidate
+   * metadata. Returns the card as markdown, or '' when it isn't there.
+   */
+  const extractCard = (candidates, url) => {
+    let json = null;
+    const visit = (node, depth) => {
+      if (json !== null || depth > 20 || !Array.isArray(node)) return;
+      if (node[0] === url && typeof node[3] === 'string') {
+        json = node[3];
+        return;
+      }
+      for (const child of node) visit(child, depth + 1);
+    };
+    visit(candidates, 0);
+    return json === null ? '' : renderCard(json);
+  };
+
   const extractCandidateText = (candidate) => {
     if (!Array.isArray(candidate)) return '';
     const arr = candidate[1];
@@ -561,10 +583,13 @@
    *
    * URL dedup is a second-line guard against the same image appearing in
    * multiple places of the tree (e.g. once inline in the assistant text
-   * and once in the metadata array).
+   * and once in the metadata array). Since 2026-12 the copies can carry
+   * differently signed URLs of one file (same name, same [15] size), so
+   * the file name is a third guard: Gemini names each picture uniquely.
    */
   const extractGeneratedImages = (candidate) => {
     const seenUrls = new Set();
+    const seenNames = new Set();
     const out = [];
     const visit = (node, depth) => {
       if (depth > 20) return;
@@ -574,8 +599,9 @@
         const leaves = node.filter(isGeneratedImageLeaf);
         if (leaves.length > 0) {
           const pick = leaves.find((c) => c[11] === 'image/png') || leaves[0];
-          if (!seenUrls.has(pick[3])) {
+          if (!seenUrls.has(pick[3]) && !seenNames.has(pick[2])) {
             seenUrls.add(pick[3]);
+            seenNames.add(pick[2]);
             out.push({ fileName: pick[2], url: pick[3], mime: pick[11] });
           }
         }
@@ -589,6 +615,41 @@
     };
     visit(candidate, 0);
     return out;
+  };
+
+  /**
+   * Web photos a reply shows with `<Image src="image_agent_tag_<N>"/>`
+   * (seen 2026-12). Each sits in the candidate's metadata as
+   *   [[[photoUrl], null, w, h, …], [[pageUrl], title, …, siteName],
+   *    null, [[thumbUrl], …], …, ["http://googleusercontent.com/image_agent_tag_<N>", null, query, …]]
+   * Returns Map image_agent_tag_<N> → {url, page, site} (url: the photo,
+   * else its thumbnail).
+   */
+  const AGENT_TAG_URL_RE = /(image_agent_tag_\d+)$/;
+  const httpUrl = (v) => (typeof v === 'string' && /^https?:\/\//.test(v) ? v : '');
+  const extractWebImages = (candidate) => {
+    const images = new Map();
+    const visit = (node, depth) => {
+      if (depth > 20 || !Array.isArray(node)) return;
+      const tagged = node.find((c) => Array.isArray(c) && typeof c[0] === 'string' && AGENT_TAG_URL_RE.test(c[0]));
+      if (tagged) {
+        const at = (i, j) => (Array.isArray(node[i]) && Array.isArray(node[i][0]) ? node[i][0][j] : undefined);
+        const url = httpUrl(at(0, 0)) || httpUrl(at(3, 0));
+        const key = AGENT_TAG_URL_RE.exec(tagged[0])[1];
+        if (url && !images.has(key)) {
+          const source = Array.isArray(node[1]) ? node[1] : [];
+          images.set(key, {
+            url,
+            page: httpUrl(at(1, 0)),
+            site: typeof source[5] === 'string' ? source[5] : '',
+          });
+        }
+        return;
+      }
+      for (const child of node) visit(child, depth + 1);
+    };
+    visit(candidate, 0);
+    return images;
   };
 
   // ---------------------------------------------------------------------- //
@@ -620,7 +681,7 @@
    * line counts: a reply may quote such a URL as text.
    */
   const ELEMENT_PLACEHOLDER_RE =
-    /^[ \t]*(https?:\/\/googleusercontent\.com\/(immersive_entry_chip|deep_research_confirmation_content)\/(\d+))[ \t]*$/gm;
+    /^[ \t]*(https?:\/\/googleusercontent\.com\/(immersive_entry_chip|deep_research_confirmation_content|card_content)\/(\d+))[ \t]*$/gm;
   const splitPlaceholders = (text) => {
     const parts = [];
     let last = 0;
@@ -657,6 +718,12 @@
     const binaryAttachmentRefs = [];
     const textFileRefs = [];
     const artifacts = []; // side-panel documents: Canvas, Deep Research reports
+    // Web photos by tag, from every round: a later reply may show again a
+    // photo an earlier one brought (a table of the stops shown before).
+    const webImages = new Map();
+    for (const round of rounds) {
+      for (const [k, v] of extractWebImages(extractCandidate(round.candidates))) if (!webImages.has(k)) webImages.set(k, v);
+    }
 
     for (const round of rounds) {
       // ------- USER TURN --------------------------------------------------
@@ -737,7 +804,9 @@
 
       const rawText = extractCandidateText(cand);
       const generatedImages = extractGeneratedImages(cand);
-      const cleanedText = renderComponents(stripImagePlaceholders(stripCitationMarkers(rawText)));
+      const cleanedText = renderComponents(stripImagePlaceholders(stripCitationMarkers(rawText)), {
+        images: webImages,
+      });
       const thinking = extractThinking(cand);
       const docs = extractImmersiveDocs(cand);
 
@@ -763,6 +832,9 @@
           if (text.trim()) aBlocks.push({ kind: 'text', text });
         } else if (part.kind === 'immersive_entry_chip') {
           if (docs[part.index]) placeDoc(docs[part.index]);
+        } else if (part.kind === 'card_content') {
+          const md = extractCard(round.candidates, part.url);
+          if (md) aBlocks.push({ kind: 'text', text: md });
         } else {
           const plan = extractResearchPlan(round.candidates, part.url);
           if (plan) aBlocks.push({ kind: 'text', text: plan });

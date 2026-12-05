@@ -1286,6 +1286,129 @@ test('gemini: side-panel documents, plan card and components', () => {
   assert.doesNotMatch(md, /Elicitation|TemplateWidget|<Callout title="Heads up"/);
 });
 
+/**
+ * Gemini replies (2026-12): pictures as `<Image …/>` tags (web photos by
+ * image_agent_tag, generated pictures, plain URLs), cards behind
+ * `card_content/<N>` (Google Weather, its JSON cut short), and generated
+ * pictures repeated under differently signed URLs. Older replies (no tags,
+ * format alternates with different names) export as before.
+ */
+test('gemini: <Image> tags, weather card, generated picture copies', () => {
+  const sandbox = {};
+  sandbox.self = sandbox;
+  const context = require('node:vm').createContext(sandbox);
+  const loader = require('./scaffolding/loader');
+  loader.loadScripts(context, loader.SCRIPTS_BY_ADAPTER.gemini.filter((s) => !/content\.js$/.test(s)));
+  const { geminiNormalize, markdown } = sandbox.__exporter;
+
+  const TAG = (n) => `http://googleusercontent.com/image_agent_tag_${n}`;
+  const CARD = 'http://googleusercontent.com/card_content/0';
+  // A web photo entry: [[photo], …], [[page], title, …, site], null, [[thumb]], …, [tag, null, query].
+  const photo = (n, extra = {}) => [
+    [[extra.noPhoto ? null : `https://photos.example.org/${n}.jpg`], null, 800, 600],
+    [[`https://photos.example.org/page/${n}`], `Page ${n}`, 7, null, null, `Site ${n}`],
+    null,
+    [[`https://encrypted-tbn0.gstatic.com/images?q=thumb${n}`], null, 200, 150],
+    null, null, null,
+    [TAG(n), null, `query ${n}`, null, null, 1],
+  ];
+  // A generated picture tuple (same shape as an uploaded image).
+  const genImage = (name, url, mime = 'image/jpeg') => {
+    const t = [null, 1, name, url];
+    t[11] = mime;
+    t[15] = [100, 50, 1234];
+    return t;
+  };
+  const candidate = (id, text, meta12) => {
+    const c = [id, [text]];
+    if (meta12) c[12] = meta12;
+    return c;
+  };
+  const round = (req, prompt, cand, prev) => {
+    const r = [['c_img', req], null, [[prompt, 1, null, null, [[]]]], [[cand]]];
+    if (prev) r[5] = prev;
+    return r;
+  };
+
+  const weather = JSON.stringify({
+    current_conditions: {
+      current_weather_conditions: { temperature: '54°F', condition: 'partly sunny', wind: { speed: '2 mph', from_direction: 'southwest' }, humidity: '59%' },
+      source_url: 'https://support.google.com/websearch/answer/13687874',
+      source_title: 'Google Weather',
+      forecast_location: 'Moab, UT',
+    },
+    daily_forecasts: { daily_weather_forecasts: [
+      { forecast_day: 'Thursday (today)', day_time_condition: 'mostly cloudy', high_temperature: '54°F', low_temperature: '40°F', day_time_precipitation: { chance: '15%', type: 'rain' }, wind: { speed: '5 mph', from_direction: 'south' } },
+    ] },
+    hourly_forecasts: { hourly_weather_forecasts: [{ temperature: '54°F' }, { temperature: '53°F' }] },
+  });
+  // Gemini cuts card JSON short ("{..." at 20000 chars): inside the hourly list here.
+  const cutWeather = `${weather.slice(0, weather.indexOf('{"temperature":"53°F"'))}{...`;
+
+  // Round 1: web photos on their own lines, a generated picture (twice, signed
+  // differently), an unknown tag, a URL picture, and a tag inside code.
+  const r1 = round('r_1', 'Show the stops', candidate('rc_1', [
+    'Stops:',
+    '',
+    `<Image alt="Hoodoos | red" caption="Bryce Canyon" src="image_agent_tag_1"/>`,
+    '* Bryce first.',
+    `<Image alt="Arch" caption="Arches" src="image_agent_tag_9"/>`,
+    `<Image alt="Diagram" src="image_generation_content/5"/>`,
+    `<Image alt="Book" src="[https://books.example.com/c.jpg](https://books.example.com/c.jpg)"/>`,
+    '```jsx',
+    '<Image alt="code" src="image_agent_tag_1"/>',
+    '```',
+  ].join('\n'), [null, [null, null, null, null, [photo(1), photo(2, { noPhoto: true })]], [
+    genImage('gen_a.jpg', 'https://lh3.googleusercontent.com/gg/sig-one'),
+    [[genImage('gen_a.jpg', 'https://lh3.googleusercontent.com/gg/sig-two')]],
+  ]]));
+  // Round 2: the weather card (cut JSON) and a table reusing round 1's photos.
+  const r2 = round('r_2', 'Weather and a table', candidate('rc_2', [
+    CARD,
+    '### Typical weather',
+    '',
+    '| Photo | Name |',
+    '|---|---|',
+    '| <Image alt="Hoodoos" caption="Bryce Canyon" src="image_agent_tag_1"/> | Bryce |',
+    '| <Image alt="Thumb only" src="image_agent_tag_2"/> | Other |',
+  ].join('\n'), Object.assign([], { 27: [[[CARD, null, null, cutWeather]]] })), r1);
+  // Round 3: an unknown card kind, a card without data, old-style generated
+  // format alternates (different names, siblings): one picture, the PNG.
+  const r3 = round('r_3', 'More', candidate('rc_3', [
+    CARD,
+    'Text between.',
+    'http://googleusercontent.com/card_content/1',
+    'End.',
+  ].join('\n'), Object.assign([], {
+    5: [[genImage('alt.jpg', 'https://lh3.googleusercontent.com/gg/alt-jpg'), genImage('alt.png', 'https://lh3.googleusercontent.com/gg/alt-png', 'image/png')]],
+    27: [[[CARD, null, null, '{"score": {"home": 2, "away": 1}}']]],
+  })), r2);
+
+  const { conversation, imageRefs } = geminiNormalize.normalize([[r3]], { title: 'Gemini images' });
+  const md = markdown.render(conversation, { mode: 'zip', includeReasoning: false });
+
+  // Web photos: linked to their page; caption with the site on its own line.
+  assert.match(md, /\[!\[Hoodoos \\\| red\]\(https:\/\/photos\.example\.org\/1\.jpg\)\]\(https:\/\/photos\.example\.org\/page\/1\) *\n_Bryce Canyon — \[Site 1\]\(https:\/\/photos\.example\.org\/page\/1\)_/);
+  assert.match(md, /🖼️ _Arches_/);
+  assert.match(md, /!\[Book\]\(https:\/\/books\.example\.com\/c\.jpg\)/);
+  assert.match(md, /```jsx\n<Image alt="code" src="image_agent_tag_1"\/>\n```/);
+  assert.doesNotMatch(md, /image_generation_content|Diagram/);
+  // In a table: one line, photo from the earlier round; thumbnail when there is no photo.
+  assert.match(md, /\| \[!\[Hoodoos\]\(https:\/\/photos\.example\.org\/1\.jpg\)\]\(https:\/\/photos\.example\.org\/page\/1\) \| Bryce \|/);
+  assert.match(md, /\| \[!\[Thumb only\]\(https:\/\/encrypted-tbn0\.gstatic\.com\/images\?q=thumb2\)\]\(https:\/\/photos\.example\.org\/page\/2\) \| Other \|/);
+  assert.equal((md.match(/<Image/g) || []).length, 1); // only the one in code
+  // Weather card in place of its placeholder, from the cut JSON.
+  assert.match(md, /🌤️ \*\*Weather: Moab, UT\*\* — \[Google Weather\]\(https:\/\/support\.google\.com\/websearch\/answer\/13687874\)\n\nNow: 54°F, partly sunny · wind 2 mph southwest · humidity 59%/);
+  assert.match(md, /\| Thursday \(today\) \| mostly cloudy \| 54°F \| 40°F \| 15% rain \| 5 mph south \|\n\n### Typical weather/);
+  // Unknown card: its data as JSON; a card without data leaves no URL.
+  assert.match(md, /🗂️ _Card_\n\n```json\n\{\n {2}"score": \{/);
+  assert.doesNotMatch(md, /googleusercontent\.com\/card_content/);
+  assert.match(md, /Text between\.\n\nEnd\./);
+  // Generated pictures: the re-signed copy dropped; old alternates → the PNG.
+  const urls = imageRefs.map((r) => r.ref.url).join(' ');
+  assert.equal(urls, 'https://lh3.googleusercontent.com/gg/sig-one https://lh3.googleusercontent.com/gg/alt-png');
+});
+
 /** Deep Research report (Apps SDK widget): citations become links plus a Sources list. */
 test('chatgpt deep research: report keeps its sources', () => {
   const sandbox = {};

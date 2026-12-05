@@ -13,9 +13,9 @@
       "top": "the Thinking model at its highest effort / Pro"
     },
     "gemini": {
-      "mid": "Flash",
-      "reasoning": "Flash with thinking",
-      "top": "Pro"
+      "mid": "4 Hydrogen (picker: \"Допомога зі щоденними справами\"), reasoning level Less (2026-12; was Flash)",
+      "reasoning": "4 Hydrogen with reasoning level More (\"Рівень міркування\" submenu; was Flash with thinking)",
+      "top": "4 Neon (picker: \"Поглиблений аналіз\"; was Pro). Both models hit a limit after a handful of messages on 2026-12-03, then the composer falls back to Auto by itself"
     }
   },
   "capabilities": [
