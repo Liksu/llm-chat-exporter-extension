@@ -32,6 +32,10 @@
   // export-message fields that aren't exposed in the UI -- right now just
   // `dateFormat`, which is options-page-only.
   let effectiveSettings = null;
+  // Claude Code session pages (claude.ai/code/session_…): the export has no
+  // reasoning, and the same chip adds the session's commands instead.
+  let codeSession = false;
+  const CODE_SESSION_RE = /^https:\/\/claude\.ai\/code\/(?:session|cse)_[A-Za-z0-9]+/;
 
   // -- Inline SVGs (keep markup in popup.html minimal) -----------------------
   const SVG = {
@@ -211,6 +215,17 @@
       return;
     }
     showAdapter(activeAdapter);
+    codeSession = activeAdapter.id === 'claude' && CODE_SESSION_RE.test((activeTab && activeTab.url) || '');
+    if (codeSession) {
+      detectedName.textContent = 'Claude Code';
+      const chip = includeReasoningEl.nextElementSibling;
+      if (chip) chip.textContent = 'commands';
+      if (includeReasoningEl.parentElement) {
+        includeReasoningEl.parentElement.title = 'Shell commands, file edits and other tool calls';
+      }
+      // Off by default: the conversation alone is the usual export.
+      includeReasoningEl.checked = false;
+    }
     setView('idle');
   };
 
@@ -222,7 +237,8 @@
       const resp = await sendWithReload(activeTab.id, {
         kind: 'export',
         mode,
-        includeReasoning: !!includeReasoningEl.checked,
+        includeReasoning: !codeSession && !!includeReasoningEl.checked,
+        includeCommands: codeSession && !!includeReasoningEl.checked,
         includeDates: !!includeDatesEl.checked,
         includeLink: !!includeLinkEl.checked,
         // dateFormat lives in options only -- pull it from the loaded

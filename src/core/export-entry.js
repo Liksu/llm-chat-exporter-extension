@@ -30,6 +30,9 @@
   const toOptions = (msg) => ({
     mode: msg.mode === 'zip' ? 'zip' : 'md',
     includeReasoning: !!msg.includeReasoning,
+    // Claude Code sessions: tool calls instead of reasoning (popup shows the
+    // same chip as "commands" there).
+    includeCommands: !!msg.includeCommands,
     includeDates: !!msg.includeDates,
     // Off unless asked: the popup sends the setting (default on), and
     // callers that predate the option keep their output unchanged.

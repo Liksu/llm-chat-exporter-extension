@@ -9,9 +9,11 @@
  *   6. Trigger download from the page (popups can't trigger downloads with
  *      large blobs reliably).
  *
- * claude.ai hosts two different products on one origin, so this entry also
+ * claude.ai hosts several products on one origin, so this entry also
  * dispatches: `/cowork/cse_…` pages are agent sessions with a separate API
- * and data model, handled by the cowork adapter (see adapters/cowork/).
+ * and data model, handled by the cowork adapter (see adapters/cowork/), and
+ * `/code/session_…` pages are Claude Code sessions on that same API, with
+ * their own normalizer (see adapters/claude-code/).
  * So are scheduled tasks' runs, although claude.ai shows them at
  * `/chat/<uuid>` like a chat: the chat endpoint 404s for them and the run's
  * session is looked up by that uuid.
@@ -76,12 +78,38 @@
    * which claude.ai shows at `/chat/<uuid>` — then the caller has already
    * resolved `sessionId` and `orgId`.
    */
-  const handleCoworkExport = async ({ sessionId, orgId, mode, includeReasoning, includeDates, link, dateFormat, inlineImages, attachmentsAsMarkdown }) => {
-    const { coworkApi, coworkNormalize } = ns;
-    sessionId = sessionId || coworkApi.parseSessionIdFromUrl(location.href);
+  /**
+   * Claude Code sessions (`/code/session_…`) live on the same backend; only
+   * the normalizer differs (see adapters/claude-code/). Their export has no
+   * reasoning at all: the popup's "commands" toggle adds the tool calls.
+   */
+  const SESSION_PRODUCTS = {
+    cowork: {
+      label: 'Claude Cowork',
+      fallbackName: 'cowork-session',
+      parseId: () => ns.coworkApi.parseSessionIdFromUrl(location.href),
+      notFound: 'Not on a cowork session page.',
+      normalize: (session, events) => ns.coworkNormalize.normalize(session, events, {}),
+    },
+    code: {
+      label: 'Claude Code',
+      fallbackName: 'claude-code-session',
+      parseId: () => ns.coworkApi.parseCodeSessionIdFromUrl(location.href),
+      notFound: 'Not on a Claude Code session page.',
+      normalize: (session, events, { includeCommands }) =>
+        ns.claudeCodeNormalize.normalize(session, events, { includeCommands }),
+    },
+  };
+
+  const handleCoworkExport = async ({ product = 'cowork', sessionId, orgId, mode, includeReasoning, includeCommands, includeDates, link, dateFormat, inlineImages, attachmentsAsMarkdown }) => {
+    const { coworkApi } = ns;
+    const kind = SESSION_PRODUCTS[product];
+    sessionId = sessionId || kind.parseId();
     if (!sessionId) {
-      return { ok: false, error: 'Not on a cowork session page.' };
+      return { ok: false, error: kind.notFound };
     }
+    // Claude Code exports never carry thinking.
+    if (product === 'code') includeReasoning = false;
 
     // Org id is a request header for the session API and the scope of the
     // file endpoints; a failure to resolve it shouldn't block the export.
@@ -98,7 +126,18 @@
       log.debug('cowork: loaded', n, 'events')
     );
     const { conversation, imageRefs = [], binaryAttachments = [] } =
-      coworkNormalize.normalize(session, events, {});
+      kind.normalize(session, events, { includeCommands: !!includeCommands });
+
+    // Pictures pasted into Claude Code arrive with their bytes in the log.
+    // A single .md without inline images gets the placeholder instead, as
+    // for pictures that would have to be downloaded.
+    if (mode !== 'zip' && !inlineImages) {
+      for (const turn of conversation.turns) {
+        for (const block of turn.blocks) {
+          if (block.kind === 'image' && block.bytes && block.bytes.length) block.bytes = new Uint8Array(0);
+        }
+      }
+    }
 
     if (orgId && (mode === 'zip' || inlineImages)) {
       // /api/<org>/files/<uuid>/preview is the downscaled WebP the UI shows.
@@ -121,7 +160,7 @@
       }
     }
 
-    const baseName = sanitizeFilename(conversation.title || 'cowork-session');
+    const baseName = sanitizeFilename(conversation.title || kind.fallbackName);
     const innerBase = `${baseName}-${todayStamp()}`;
     const filename = `${innerBase}.${mode === 'zip' ? 'zip' : 'md'}`;
 
@@ -133,7 +172,7 @@
         dateFormat,
         inlineImages,
         attachmentsAsMarkdown,
-        sourceLabel: 'Claude Cowork',
+        sourceLabel: kind.label,
         innerName: innerBase,
       });
       download.triggerDownload(blob, filename);
@@ -146,7 +185,7 @@
         dateFormat,
         inlineImages,
         attachmentsAsMarkdown,
-        sourceLabel: 'Claude Cowork',
+        sourceLabel: kind.label,
       });
       const blob = new Blob([utf8ToBytes(md)], { type: 'text/markdown;charset=utf-8' });
       download.triggerDownload(blob, filename);
@@ -155,7 +194,19 @@
     return { ok: true, filename };
   };
 
-  const handleExport = async ({ mode, includeReasoning, includeDates, link, dateFormat, inlineImages, inlineTextFiles, attachmentsAsMarkdown }) => {
+  const handleExport = async ({ mode, includeReasoning, includeCommands, includeDates, link, dateFormat, inlineImages, inlineTextFiles, attachmentsAsMarkdown }) => {
+    if (ns.coworkApi && ns.coworkApi.isCodeSessionUrl(location.href)) {
+      return handleCoworkExport({
+        product: 'code',
+        mode,
+        includeCommands,
+        includeDates,
+        link,
+        dateFormat,
+        inlineImages,
+        attachmentsAsMarkdown,
+      });
+    }
     if (ns.coworkApi && ns.coworkApi.isCoworkUrl(location.href)) {
       return handleCoworkExport({
         mode,

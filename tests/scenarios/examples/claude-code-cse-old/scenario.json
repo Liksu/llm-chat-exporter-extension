@@ -1,0 +1,57 @@
+{
+  "name": "claude-code-cse-old",
+  "adapter": "claude",
+  "location": "https://claude.ai/code/cse_01TestOldCode",
+  "fakeDate": "2026-12-11T12:00:00Z",
+  "host": "https://claude.ai",
+  "mocks": [
+    {
+      "method": "GET",
+      "path": "/api/organizations",
+      "file": "organizations.json"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/code/sessions/cse_01TestOldCode",
+      "file": "session.json"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/code/sessions/cse_01TestOldCode/events",
+      "file": "events.json"
+    }
+  ],
+  "exports": [
+    {
+      "name": "md-default",
+      "message": {
+        "kind": "export",
+        "mode": "md",
+        "includeReasoning": false,
+        "includeDates": false,
+        "dateFormat": "iso-utc",
+        "inlineImages": true,
+        "inlineTextFiles": false,
+        "attachmentsAsMarkdown": false
+      },
+      "expectedFilename": "Bump the version-2026-12-11.md",
+      "expectedContent": "expected/md-default.md"
+    },
+    {
+      "name": "md-commands",
+      "message": {
+        "kind": "export",
+        "mode": "md",
+        "includeReasoning": false,
+        "includeDates": false,
+        "dateFormat": "iso-utc",
+        "inlineImages": true,
+        "inlineTextFiles": false,
+        "attachmentsAsMarkdown": false,
+        "includeCommands": true
+      },
+      "expectedFilename": "Bump the version-2026-12-11.md",
+      "expectedContent": "expected/md-commands.md"
+    }
+  ]
+}

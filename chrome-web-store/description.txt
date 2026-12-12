@@ -18,6 +18,7 @@ The export includes the conversation in order – your messages and the AI respo
 - Source links from web-search answers
 - ChatGPT side panels you open by clicking a highlighted name (a person, place, or product)
 - Claude Cowork sessions and chats started by scheduled tasks
+- Claude Code sessions opened on claude.ai: the conversation, plus the commands the session ran (shell commands with their output, file edits) when you enable that option
 - ChatGPT voice-mode messages as transcribed text
 - The model's thinking/reasoning and tool calls, when you enable that option
 

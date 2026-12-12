@@ -1,5 +1,10 @@
 ﻿# LLM Chat Exporter — Release Log
 
+## v0.7.61 — 2026-12-11
+
+Claude
+• Claude Code sessions you open on claude.ai (claude.ai/code/…) can now be exported. By default the export is the conversation: your messages, the pictures you pasted, and Claude's replies. On these pages the "reasoning" option becomes "commands": it adds what the session did — shell commands with their output, file edits as diffs, files read or searched, and subagent tasks with their reports. Claude's thinking and connector (MCP) calls are never included.
+
 ## v0.7.60 — 2026-12-05
 
 Claude

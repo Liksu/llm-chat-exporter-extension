@@ -367,6 +367,7 @@ The `message` payload mirrors what `popup.js` sends in production:
   "kind": "export",
   "mode": "md" | "zip",
   "includeReasoning": false,
+  "includeCommands": false,   // Claude Code sessions: their tool calls (no reasoning there)
   "includeDates": false,
   "dateFormat": "iso-utc" | "iso" | "iso-offset" | "locale",
   "inlineImages": true,

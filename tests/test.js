@@ -564,6 +564,9 @@ test('live checks: scopes of md / assistant / output matches', () => {
   assert.deepEqual(check({ assistantMatches: ['REPLY-TOKEN', 'PROMPT-TOKEN', 'DUMP-TOKEN'] }), [true, false, false]);
   assert.deepEqual(check({ outputMatches: ['REPLY-TOKEN', 'UPLOAD-TOKEN', 'PROMPT-TOKEN', 'DUMP-TOKEN'] }), [true, true, false, false]);
   assert.deepEqual(check({ reasoning: true }), [true]);
+  // Claude Code: exported with reasoning on, and there must be none.
+  assert.deepEqual(check({ reasoning: false }), [false]);
+  assert.deepEqual(checkExpectations({ expect: { reasoning: false } }, { ...exp, md: 'REPLY-TOKEN' }).results.map((r) => r.ok), [true]);
 });
 
 /**
@@ -1497,4 +1500,19 @@ test('claude tool names: old and new spellings, generic names stay scoped', () =
   assert.equal(is('weather_fetch', 'weather_fetch', ['', 'widgets']), true);
   assert.equal(is('mcp__acme__weather_fetch', 'weather_fetch', ['', 'widgets']), false);
   assert.equal(is('mcp__visualize__show_widget_extra', 'show_widget'), false);
+});
+
+test('claude code: session pages by either id prefix, not artifacts or cowork', () => {
+  const sandbox = { self: { __exporter: { utils: { log: { debug() {} } } } }, fetch: () => { throw new Error('no fetch'); } };
+  require('node:vm').runInNewContext(fs.readFileSync(path.join(__dirname, '..', 'src', 'adapters', 'cowork', 'api.js'), 'utf8'), sandbox);
+  const api = sandbox.self.__exporter.coworkApi;
+
+  // The URL names a session `session_…`; the session list calls it `cse_…`.
+  assert.equal(api.parseCodeSessionIdFromUrl('https://claude.ai/code/session_01NgtoZhKij6rTcYUcbTQcUm'), 'session_01NgtoZhKij6rTcYUcbTQcUm');
+  assert.equal(api.parseCodeSessionIdFromUrl('https://claude.ai/code/cse_01NgtoZhKij6rTcYUcbTQcUm?x=1'), 'cse_01NgtoZhKij6rTcYUcbTQcUm');
+  assert.equal(api.isCodeSessionUrl('https://claude.ai/code/artifact/31630647-699c-4191-95b1-593d3d8cb02c'), false);
+  assert.equal(api.isCodeSessionUrl('https://claude.ai/code'), false);
+  assert.equal(api.isCodeSessionUrl('https://claude.ai/cowork/cse_01MXWnbx6ZPKDWi2PLrQyEy9'), false);
+  assert.equal(api.isCoworkUrl('https://claude.ai/code/session_01NgtoZhKij6rTcYUcbTQcUm'), false);
+  assert.equal(api.isCoworkUrl('https://claude.ai/cowork/cse_01MXWnbx6ZPKDWi2PLrQyEy9'), true);
 });

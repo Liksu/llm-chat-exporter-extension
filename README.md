@@ -9,6 +9,7 @@ A Chrome extension that exports your conversations from **Claude**, **ChatGPT**,
   - **ZIP** — a clean folder structure (`assets/`, `files/`, `artifacts/`) with the Markdown referencing assets by relative path.
 - **Supported platforms**
   - [claude.ai](https://claude.ai) — text, images, file uploads, artifacts, thinking blocks, tool calls.
+    Claude Code sessions opened on claude.ai (`/code/session_…`): the conversation, plus — with the *commands* option, which takes the place of *reasoning* there — shell commands with their output, file edits as diffs, files read or searched, subagent tasks.
   - [chatgpt.com](https://chatgpt.com) — text, images, file uploads, reasoning.
   - [gemini.google.com](https://gemini.google.com) — text, images, file uploads, thinking, generated images (multi-account `/u/N/` URLs supported).
 - **Configurable output**
@@ -65,6 +66,8 @@ src/
   core/         Shared logic: Markdown rendering, ZIP packing, downloads
   adapters/
     claude/    Claude.ai-specific extraction & normalization
+    cowork/    Claude Cowork sessions (also the API client Claude Code uses)
+    claude-code/  Claude Code sessions on claude.ai/code
     chatgpt/   ChatGPT-specific extraction & normalization
     gemini/    Gemini-specific extraction & normalization (batchexecute RPC)
   icons/

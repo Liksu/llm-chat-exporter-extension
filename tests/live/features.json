@@ -324,6 +324,37 @@
       "notes": "launch_extended_search_task, then an `artifacts` create whose md_citations hold the sources."
     },
     {
+      "id": "claude.code-session",
+      "provider": "claude",
+      "title": "Claude Code session opened on claude.ai (/code/session_…, a desktop-app session bridged by Remote Control): the conversation, plus commands with the commands option",
+      "support": "supported",
+      "automation": "manual",
+      "chatUrlPattern": "^https://claude\\.ai/code/(session|cse)_[A-Za-z0-9]+",
+      "export": {
+        "includeCommands": true
+      },
+      "manualSteps": "No prompt to send: Claude Code sessions start in the desktop app (Code tab) or the CLI, not on claude.ai. Re-export an existing session that has shell commands, file edits and an AskUserQuestion answer; its URL lives in fixtures.local.json. To replace it, open another such session at claude.ai/code and export it once with the page snippet.",
+      "expect": {
+        "turns": ">=4",
+        "reasoning": false,
+        "mdMatches": [
+          "^_Source: Claude Code_",
+          "^\\*\\*(Bash|PowerShell)\\*\\*",
+          "^```+diff$",
+          "^\\*\\*Answered:\\*\\* "
+        ],
+        "mdNotMatches": [
+          "\\*\\*mcp__",
+          "^\\*\\*ToolSearch\\*\\*",
+          "<system-reminder>",
+          "^Base directory for this skill:",
+          "^\\[Image: source: ",
+          "^This session is being continued from a previous conversation"
+        ]
+      },
+      "notes": "Same backend as Cowork (/v1/code/sessions events), its own normalizer (src/adapters/claude-code/). Checks: human messages typed in the desktop app (source worker, origin.kind human) are in, the session's own synthetic messages (skill bodies, image placeholders, compaction summaries) are not; thinking and MCP calls never appear; with includeCommands the shell commands and Edit diffs do. A long session also exercises paging of the event log (500 events a page). New tool names or event shapes show up as schema drift on /v1/code."
+    },
+    {
       "id": "chatgpt.text-formatting",
       "provider": "chatgpt",
       "title": "Plain text with markdown: headings, list, table, code block (regular chat, outside the test project)",

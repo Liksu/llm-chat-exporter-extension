@@ -448,7 +448,8 @@ const assistantText = (visible) => {
  *   mdMatches / mdNotMatches  regex on the visible .md (both roles)
  *   assistantMatches          regex on the assistant's visible turns only
  *   outputMatches             regex on visible .md + artifacts/ + files/
- *   turns/images/files/artifacts counts, reasoning (a Thinking block)
+ *   turns/images/files/artifacts counts, reasoning (a Thinking block: true =
+ *   present, false = absent)
  */
 const checkExpectations = (feature, exp) => {
   const { stripCode, findLinks } = require('./audit-export');
@@ -472,8 +473,11 @@ const checkExpectations = (feature, exp) => {
     const r = compareOp(e[key], count[key]);
     results.push({ check: `${key} ${r.text}`, ok: r.ok });
   }
-  if (e.reasoning) {
+  if (e.reasoning === true) {
     results.push({ check: 'reasoning present', ok: /<details><summary>Thinking<\/summary>/.test(raw) });
+  } else if (e.reasoning === false) {
+    // Exported with reasoning on, and still none (Claude Code sessions).
+    results.push({ check: 'no reasoning', ok: !/<details><summary>Thinking<\/summary>/.test(raw) });
   }
   for (const re of e.mdMatches || []) results.push({ check: `matches /${re}/`, ok: new RegExp(re, 'm').test(md) });
   const said = assistantText(md);

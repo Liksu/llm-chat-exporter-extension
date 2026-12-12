@@ -182,6 +182,10 @@ short burst instead of all day long:
 3. **Re-exports:** open each old test chat's URL from the plan in one of
    the tabs, wait until the conversation is visible, run its export
    snippet(s). These chats are read-only: don't type anything.
+   `claude.code-session` is a Claude Code session (claude.ai/code/
+   session_…): its page has no chat composer, and the session may be
+   still running on the user's computer — only export it, never send
+   anything or press its buttons.
 4. Close the tabs you opened.
 
 ### Is the reply finished?
@@ -231,9 +235,12 @@ find:
   read it with `get_page_text`; if that fails too, note it and move on.
   *Nothing new* means the page has no entries since the previous day.
 - Take every entry that can change what appears **inside a chat** (the
-  same five groups as the research prompt). Skip API, pricing, admin,
-  Code/CLI-only and desktop-only entries (say "desktop-only" when the
-  entry says so).
+  same five groups as the research prompt). Skip API, pricing, admin and
+  desktop-only entries (say "desktop-only" when the entry says so).
+  Claude Code entries count when they change what a session shows on
+  claude.ai/code (new tools, how messages, pasted pictures, commands or
+  their output appear) — the extension exports those sessions too
+  (`claude.code-session`); skip the other Code/CLI-only entries.
 - In `discovery.md` add a section **Release notes** — a table: date ·
   entry · source · in the research? (yes / no) · in the catalog? (the
   capability id, or "new"). Entries the research missed get the same

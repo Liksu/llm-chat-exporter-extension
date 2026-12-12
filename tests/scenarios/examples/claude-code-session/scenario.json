@@ -1,0 +1,103 @@
+{
+  "name": "claude-code-session",
+  "adapter": "claude",
+  "location": "https://claude.ai/code/session_01TestCodeSession",
+  "fakeDate": "2026-12-11T12:00:00Z",
+  "host": "https://claude.ai",
+  "mocks": [
+    {
+      "method": "GET",
+      "path": "/api/organizations",
+      "file": "organizations.json"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/code/sessions/session_01TestCodeSession",
+      "file": "session.json"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/code/sessions/session_01TestCodeSession/events",
+      "file": "events.json"
+    }
+  ],
+  "exports": [
+    {
+      "name": "md-default",
+      "message": {
+        "kind": "export",
+        "mode": "md",
+        "includeReasoning": false,
+        "includeDates": false,
+        "dateFormat": "iso-utc",
+        "inlineImages": true,
+        "inlineTextFiles": false,
+        "attachmentsAsMarkdown": false
+      },
+      "expectedFilename": "Fix the flaky date test-2026-12-11.md",
+      "expectedContent": "expected/md-default.md"
+    },
+    {
+      "name": "md-commands",
+      "message": {
+        "kind": "export",
+        "mode": "md",
+        "includeReasoning": false,
+        "includeDates": true,
+        "dateFormat": "iso-utc",
+        "inlineImages": true,
+        "inlineTextFiles": false,
+        "attachmentsAsMarkdown": false,
+        "includeCommands": true
+      },
+      "expectedFilename": "Fix the flaky date test-2026-12-11.md",
+      "expectedContent": "expected/md-commands.md"
+    },
+    {
+      "name": "md-reasoning-ignored",
+      "message": {
+        "kind": "export",
+        "mode": "md",
+        "includeReasoning": true,
+        "includeDates": false,
+        "dateFormat": "iso-utc",
+        "inlineImages": true,
+        "inlineTextFiles": false,
+        "attachmentsAsMarkdown": false
+      },
+      "expectedFilename": "Fix the flaky date test-2026-12-11.md",
+      "expectedContent": "expected/md-reasoning-ignored.md"
+    },
+    {
+      "name": "zip-commands",
+      "message": {
+        "kind": "export",
+        "mode": "zip",
+        "includeReasoning": false,
+        "includeDates": false,
+        "dateFormat": "iso-utc",
+        "inlineImages": false,
+        "inlineTextFiles": false,
+        "attachmentsAsMarkdown": false,
+        "includeCommands": true
+      },
+      "expectedFilename": "Fix the flaky date test-2026-12-11.zip",
+      "expectedContent": "expected/zip-commands"
+    },
+    {
+      "name": "md-no-images",
+      "message": {
+        "kind": "export",
+        "mode": "md",
+        "includeReasoning": false,
+        "includeDates": false,
+        "dateFormat": "iso-utc",
+        "inlineImages": false,
+        "inlineTextFiles": false,
+        "attachmentsAsMarkdown": false
+      },
+      "expectedFilename": "Fix the flaky date test-2026-12-11.md",
+      "expectedContent": "expected/md-no-images.md"
+    }
+  ]
+}

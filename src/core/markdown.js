@@ -164,6 +164,11 @@
         return `**Tool call: \`${block.name}\`**\n\n${fence}json\n${block.input}\n${fence}`;
       }
 
+      case 'command':
+        // A Claude Code tool call, rendered by its adapter. Present only when
+        // the export asked for commands, so no toggle is checked here.
+        return block.md || null;
+
       case 'tool_result': {
         if (!opts.includeReasoning) return null;
         // An adapter may give a readable form of the result (e.g. search

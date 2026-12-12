@@ -45,6 +45,21 @@
   const isCoworkUrl = (href) => parseSessionIdFromUrl(href) !== null;
 
   /**
+   * Claude Code sessions live on the same backend: claude.ai shows them at
+   * `/code/session_01Ngto…`, while the session list names the very same
+   * session `cse_01Ngto…`. The session endpoints accept either prefix, so
+   * the id from the URL is passed through as is. `/code/artifact/…` (a
+   * published artifact viewer) is not a session.
+   */
+  const parseCodeSessionIdFromUrl = (href) => {
+    const m = String(href).match(/claude\.ai\/code\/((?:session|cse)_[A-Za-z0-9]+)/);
+    return m ? m[1] : null;
+  };
+
+  /** True when the given URL is a Claude Code session page. */
+  const isCodeSessionUrl = (href) => parseCodeSessionIdFromUrl(href) !== null;
+
+  /**
    * Headers claude.ai's UI sends on /v1/code/* calls. `x-organization-uuid`
    * is the only one that varies per user; the rest are constants that
    * identify the web client. We send them because the route is not part of
@@ -211,6 +226,8 @@
   ns.coworkApi = {
     parseSessionIdFromUrl,
     isCoworkUrl,
+    parseCodeSessionIdFromUrl,
+    isCodeSessionUrl,
     fetchSession,
     fetchAllEvents,
     findScheduledRunSession,

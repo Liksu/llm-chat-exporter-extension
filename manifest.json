@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "LLM Chat Exporter",
-  "version": "0.7.60",
+  "version": "0.7.61",
   "description": "Export LLM chat conversations (Claude, ChatGPT, Gemini...) to Markdown or ZIP, with images and pasted attachments inline.",
   "action": {
     "default_title": "LLM Chat Exporter",
@@ -59,6 +59,7 @@
         "src/adapters/claude/normalize.js",
         "src/adapters/cowork/api.js",
         "src/adapters/cowork/normalize.js",
+        "src/adapters/claude-code/normalize.js",
         "src/adapters/claude/content.js"
       ]
     },
