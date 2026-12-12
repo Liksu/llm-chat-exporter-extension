@@ -3,7 +3,10 @@
 ## v0.7.61 — 2026-12-11
 
 Claude
-• Claude Code sessions you open on claude.ai (claude.ai/code/…) can now be exported. By default the export is the conversation: your messages, the pictures you pasted, and Claude's replies. On these pages the "reasoning" option becomes "commands": it adds what the session did — shell commands with their output, file edits as diffs, files read or searched, and subagent tasks with their reports. Claude's thinking and connector (MCP) calls are never included.
+• New: Claude Code sessions you open on claude.ai (claude.ai/code/…) can be exported, including sessions started in the Claude desktop app and shown on claude.ai.
+• By default the export is the conversation: your messages, the pictures you pasted, and Claude's replies. The session's own service messages (skill instructions, context summaries, slash-command output) are left out.
+• On these pages the "reasoning" option is called "commands". It adds what the session did: shell commands with their output, file edits as diffs, files read or searched, and subagent tasks with their reports.
+• Claude's thinking and connector (MCP) calls are never included.
 
 ## v0.7.60 — 2026-12-05
 
